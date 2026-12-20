@@ -1,0 +1,12 @@
+# Project settings. Paths are relative to the project root.
+project:
+  name: "<project-name>"
+  version: "0.1.0"
+
+paths:
+  raw_data: data/raw
+  processed_data: data/processed
+  models: models
+
+logging:
+  level: INFO

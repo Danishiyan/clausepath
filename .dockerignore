@@ -1,0 +1,19 @@
+# Keep the build context small and the image clean.
+.venv/
+.git/
+.gitignore
+data/
+models/
+notebooks/
+tests/
+reports/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.idea/
+.env
+mlruns/

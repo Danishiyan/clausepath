@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Read-only token: CI only needs to check out the code.
+permissions:
+  contents: read
+
+# A new push to the same branch/PR cancels the older, now-outdated run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Ruff (same version as pre-commit)
+        run: pip install ruff==0.17.6
+      - name: Lint
+        run: ruff check .
+      - name: Check formatting
+        run: ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run tests
+        run: python -m pytest -v
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: docker build -t app .
+      - name: Smoke test the running container (non-default port)
+        run: |
+          docker run -d --name app -p 8080:9000 -e PORT=9000 app
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8080/health && break
+            sleep 1
+          done
+          curl -fs http://localhost:8080/health
+          curl -fs http://localhost:8080/ready
+          curl -fs http://localhost:8080/version
+      - name: Show container logs if the smoke test failed
+        if: failure()
+        run: docker logs app

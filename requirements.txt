@@ -1,0 +1,5 @@
+# Runtime dependencies, pinned to the exact versions tested (Python 3.12).
+# Update on purpose: change a version, run the tests, then commit.
+fastapi==0.165.0
+uvicorn==0.54.0
+pyyaml==6.0.3
