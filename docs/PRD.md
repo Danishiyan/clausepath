@@ -3,7 +3,7 @@
 **Trace AI rules from your product's facts to the exact legal provision.**  
 *Explainable AI Regulatory Assessment Platform*
 
-> **Status:** v0.4.1 (20 Dec 2026; v0.4.1 restores the Beats Dengue table, skills-map gaps, README plan and interview story required by the Playbook). Reviewed and approved to start Week 1 research. No code before this PRD is merged.
+> **Status:** v0.4.2 (22 Dec 2026; v0.4.2 moves personal preparation notes out of the public PRD; v0.4.1 restores the Beats Dengue table, skills-map gaps, README plan and interview story required by the Playbook). Reviewed and approved to start Week 1 research. No code before this PRD is merged.
 > **Owner:** Danishiyan · **Project:** 3 of 4 CV projects · **Build:** 21 Dec 2026 → 7 Feb 2027 · **Buffer / DONE:** by Sun 14 Feb 2027 · **Budget:** US$0
 > **Repo:** `clausepath`, created from `ml-project-template`, "Protect main" ruleset on day 1.
 >
@@ -231,45 +231,7 @@ Personal data never mentioned → ask · same company is provider and deployer �
 | Container + hosting | Docker on Render (one service) |
 | Retrieval framework | None at first; LlamaIndex only if justified (ADR) |
 
-## 16. Interview preparation (prepare from Week 1)
-Why does this need an LLM? (experiment D) · Why can't RAG solve everything? · Why YAML rules, not a classifier? · Why embeddings for legal text? · What if extraction is wrong? · How do you know a citation is correct? · Who verified your ground truth? · Conflicting laws? · What if every API fails? · How would you migrate to AWS? · Biggest limitation?
-
-**Demo script (3 minutes):** the Colombo developer's question → enter description, correct one fact, answer a missing-fact question → open an EU finding and its citation, compare the Sri Lankan check, add Vietnam (finding or `NOT_COVERED`) → run with the model disabled → show measured results, one failure, and a design change the experiment caused.
-
-## 17. Beats Dengue (rule 15: the floor + new recruiter-visible practices)
-| Area | Dengue (floor, must keep) | ClausePath | New? |
-|---|---|---|---|
-| Tests + CI + protected main | 189 tests, 4 CI checks, ruleset | Unit/integration/E2E/regression/failure/security tests, two-speed CI, ruleset from day 1 | = floor |
-| Docker + live deploy | Render, non-root, /health + /ready | Render single service, non-root, /health, smoke test after every deploy | = floor |
-| User-facing page | Live map dashboard | Jinja2 web UI: questionnaire → findings → evidence → comparison | = floor |
-| Honest evaluation | Baselines, time-series CV, rules set before tests | **A/B/C/D controlled experiment**, held-out set, targets fixed first, failures published | 🆕 |
-| Experiment tracking | MLflow | Versioned evaluation results in `eval/results/` + recorded baselines | = floor (equivalent) |
-| Automation | Weekly data check + auto-redeploy | **Scheduled source-freshness check (fetch + hash + open an issue) = floor**; full readable diff = stretch (F9) | = floor |
-| README + notes | 166-line recruiter-first README, 125-page notes | Same standard + demo video | = floor |
-| **GenAI / LLM** | — | LLM fact extraction with user confirmation; grounded explanations | 🆕 |
-| **Retrieval / vector DB** | — | Hand-built ingestion, legal chunking, Postgres full-text + pgvector, hybrid retrieval, Recall@5/MRR | 🆕 |
-| **LLM evaluation** | — | Citation correctness/completeness, hallucination rate, abstention, duty-holder checks | 🆕 |
-| **Rules engine + provenance** | — | Versioned YAML rules, 5 result states, every finding traced to provision, version and date | 🆕 |
-| **AI security** | — | Prompt-injection tests (direct + in documents), rate limits, output escaping, least-privilege DB roles | 🆕 |
-| **Fault-tolerant design** | — | Works with every AI service off (manual path, keyword fallback, bundled evidence) | 🆕 |
-| **ADRs** | — | 7 architecture decision records | 🆕 |
-
-## 18. Skills-map gaps this project closes (from the 10-ad scan, counts /10)
-| Skill | Ads | Before | After ClausePath |
-|---|---|---|---|
-| RAG | 9 | ❌ | ✅ hand-built retrieval + hybrid search + cited answers |
-| LLM APIs | 9 | ❌ | ✅ extraction + explanations + A/B/C experiment (local/permitted) |
-| Vector DB | 4 | ❌ | ✅ pgvector |
-| LLM evaluation | 3 | ❌ | ✅ strongest part of the project |
-| APIs + deploy | 4 / 4 | ✅ | ✅ (stronger: fallbacks, security) |
-| LangChain / LlamaIndex | 5 | ❌ | ⚠️ only if justified (ADR); otherwise "I built retrieval myself and can explain what LlamaIndex does" |
-| Agents / tool use | 5 | ❌ | ⚠️ deliberately not in v1 (deterministic design) → **Project 4 must close it** |
-| Major cloud, hands-on | 4 | ⚠️ | ⚠️ still open (Render; Bedrock deferred) → **Project 4 must close it** |
-| LLM monitoring | — | ❌ | ⚠️ structured logs; Langfuse optional later |
-
-**Honest summary:** ClausePath closes the four biggest GenAI gaps (RAG, LLM APIs, vector DB, evaluation). Agents and hands-on major cloud move to Project 4 by design.
-
-## 19. README top section (planned on day 1, rule 13)
+## 16. README top section (planned on day 1, rule 13)
 1. **ClausePath**: one-line pitch + tagline
 2. Live demo link (manual path) + 90-second demo video (full AI workflow) + cold-start note
 3. One GIF: description → confirm facts → finding → click citation → provision
@@ -279,8 +241,5 @@ Why does this need an LLM? (experiment D) · Why can't RAG solve everything? · 
 7. What I learned (3 bullets)
 Everything else (experiment history, full metrics, ADRs) lives in `docs/`.
 
-## 20. Interview story (one sentence)
-*"Sri Lankan developers building AI for foreign markets face different AI and data laws with no single Asian AI Act, so I built ClausePath to show which selected obligations apply, why, and from which exact provision, and I measured how much the LLM really adds."*
-
-## 21. Definition of DONE
+## 17. Definition of DONE
 ✅ Code works and is pushed · ✅ README with demo · ✅ PROJECT_NOTES.md (final rules v3) · ✅ Mock interview ≥ 8/10 · ✅ CV, LinkedIn, GitHub updated · ✅ skills-coverage map updated
