@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ClausePath{% endblock %}</title>
+<meta name="description" content="Check an AI product against the EU AI Act and Sri Lanka's PDPA from one set of answers. Every finding cites its provision and source.">
+<style>
+  :root {
+    --ink: #1b1f24; --muted: #57606a; --line: #d8dee4; --bg: #f6f8fa; --card: #ffffff;
+    --brand: #1f4fd1; --brand-ink: #ffffff;
+    --applies: #9a3412; --applies-bg: #fff1e6;
+    --review: #6d28d9; --review-bg: #f3ecff;
+    --info: #1d4ed8; --info-bg: #e8f0ff;
+    --gap: #475569; --gap-bg: #eef1f5;
+    --no: #166534; --no-bg: #e9f7ee;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  header.top { background: var(--card); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between;
+                     gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+  .logo { font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+  .logo span { color: var(--brand); }
+  nav a { color: var(--muted); margin-left: 16px; font-size: .95rem; }
+  main { padding: 28px 0 48px; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 1.25rem; margin: 28px 0 12px; }
+  p.lead { color: var(--muted); font-size: 1.05rem; margin: 0 0 20px; }
+  a { color: var(--brand); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 18px 20px; margin: 0 0 14px; }
+  .note { background: var(--info-bg); border: 1px solid #c9dafc; border-radius: 10px;
+          padding: 12px 16px; margin: 0 0 18px; font-size: .95rem; }
+  .error { background: #fdecec; border: 1px solid #f3b8b8; color: #8a1c1c; border-radius: 10px;
+           padding: 12px 16px; margin: 0 0 18px; }
+  .btn { display: inline-block; background: var(--brand); color: var(--brand-ink); border: 0;
+         border-radius: 8px; padding: 11px 20px; font-size: 1rem; font-weight: 600;
+         text-decoration: none; cursor: pointer; }
+  .btn.secondary { background: var(--card); color: var(--brand); border: 1px solid var(--brand); }
+  .muted { color: var(--muted); }
+  .small { font-size: .9rem; }
+  footer { border-top: 1px solid var(--line); background: var(--card); }
+  footer .wrap { padding-top: 16px; padding-bottom: 24px; font-size: .88rem; color: var(--muted); }
+  @media (max-width: 600px) { h1 { font-size: 1.4rem; } nav a { margin-left: 10px; } }
+  {% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/">Clause<span>Path</span></a>
+  <nav><a href="/">Check a product</a><a href="/docs">API</a><a href="https://github.com/Danishiyan/clausepath">Code</a></nav>
+</div></header>
+<main><div class="wrap">
+{% block content %}{% endblock %}
+</div></main>
+<footer><div class="wrap">
+  ClausePath gives structured information, not legal advice. It covers selected provisions of the
+  EU AI Act and Sri Lanka's PDPA; check results with a qualified person.
+  Open source on <a href="https://github.com/Danishiyan/clausepath">GitHub</a>.
+</div></footer>
+</body>
+</html>

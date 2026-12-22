@@ -1,36 +1,24 @@
-"""ClausePath API: health checks plus the questionnaire and assessment endpoints."""
+"""ClausePath API: health checks, the questionnaire and assessment endpoints, and the web form."""
 
 import logging
 from datetime import date
-from functools import lru_cache
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict
 
 from src.config import load_config
 from src.log import setup_logging
-from src.rules.catalogue import Fact, FactCatalogue, UnknownFactError, load_facts
-from src.rules.engine import RuleSet, assess, load_all_rules
-from src.rules.models import Answer, Finding, Profile
-from src.rules.sources import SourceRegister, load_sources
+from src.rules.catalogue import Fact, UnknownFactError
+from src.rules.models import Answer
+from src.service import AssessResponse, knowledge, run_assessment
+from src.web import router as web_router
 
 setup_logging()
 logger = logging.getLogger(__name__)
 CONFIG = load_config()
 
-DISCLAIMER = (
-    "ClausePath gives structured information, not legal advice. It covers selected "
-    "provisions of the EU AI Act and Sri Lanka's PDPA; check results with a qualified person."
-)
-
 app = FastAPI(title=CONFIG["project"]["name"], version=CONFIG["project"]["version"])
-
-
-@lru_cache
-def knowledge() -> tuple[FactCatalogue, SourceRegister, list[RuleSet]]:
-    """Load and cross-check the fact catalogue, source register and rules once."""
-    catalogue, sources = load_facts(), load_sources()
-    return catalogue, sources, load_all_rules(catalogue, sources)
+app.include_router(web_router)
 
 
 class AssessRequest(BaseModel):
@@ -41,19 +29,6 @@ class AssessRequest(BaseModel):
     facts: dict[str, Answer]
     confirmed: bool
     assessment_date: date | None = None
-
-
-class Versions(BaseModel):
-    catalogue: str
-    sources: str
-    rules: dict[str, str]
-
-
-class AssessResponse(BaseModel):
-    assessment_date: date
-    findings: list[Finding]
-    versions: Versions
-    disclaimer: str
 
 
 def check_ready() -> list[str]:
@@ -100,23 +75,7 @@ def assess_profile(request: AssessRequest) -> AssessResponse:
         raise HTTPException(
             status_code=422, detail="Review and confirm your answers before assessment."
         )
-    catalogue, sources, rulesets = knowledge()
-    profile = Profile(
-        facts=request.facts,
-        assessment_date=request.assessment_date or date.today(),
-        confirmed=True,
-    )
     try:
-        findings = assess(profile, rulesets, catalogue)
+        return run_assessment(request.facts, request.assessment_date)
     except UnknownFactError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return AssessResponse(
-        assessment_date=profile.assessment_date,
-        findings=findings,
-        versions=Versions(
-            catalogue=catalogue.version,
-            sources=sources.version,
-            rules={rs.jurisdiction: rs.version for rs in rulesets},
-        ),
-        disclaimer=DISCLAIMER,
-    )

@@ -6,7 +6,7 @@ facts:
   # --- EU AI Act -------------------------------------------------------------
   - id: is_ai_system
     question: Is the product an AI system (for example, it uses a machine-learning model or an LLM)?
-    help: "Calling an LLM API (OpenAI, Gemini, Claude) or running your own model counts. A chatbot built only from fixed if/else rules usually does not. If unsure, answer \"unknown\"."
+    help: "Calling an LLM API (OpenAI, Gemini, Claude) or running your own model counts. A chatbot built only from fixed if/else rules usually does not. If unsure, choose \"Not sure\" (unknown in the API)."
     jurisdictions: [EU]
     feeds: AI Act Art. 3(1)
   - id: offered_under_own_name
@@ -37,7 +37,7 @@ facts:
     feeds: AI Act Art. 50(1)
   - id: ai_obvious_to_user
     question: Would a reasonably well-informed person find it obvious they are dealing with an AI?
-    help: This is a judgement. If you are not sure, answer "unknown".
+    help: This is a judgement. If you are not sure, choose "Not sure" (unknown in the API).
     jurisdictions: [EU]
     feeds: AI Act Art. 50(1) exception
   - id: authorised_for_criminal_law

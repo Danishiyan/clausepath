@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}ClausePath: check an AI product against the EU AI Act and Sri Lanka's PDPA{% endblock %}
+{% block style %}
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .q { padding: 14px 0; border-top: 1px solid var(--line); }
+  .q:first-child { border-top: 0; padding-top: 4px; }
+  .q legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .q .help { color: var(--muted); font-size: .9rem; margin: 0 0 8px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .choices label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+                   border-radius: 999px; padding: 6px 14px; cursor: pointer; background: var(--bg); }
+  .choices input { margin: 0; accent-color: var(--brand); }
+  .choices label:has(input:checked) { border-color: var(--brand); background: var(--info-bg); }
+  .confirm { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 16px; }
+  .confirm input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--brand); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+{% endblock %}
+{% block content %}
+<h1>Which AI rules apply to your product?</h1>
+<p class="lead">Answer a few yes/no questions about one AI product. ClausePath checks it against the
+<strong>EU AI Act</strong> and <strong>Sri Lanka's Personal Data Protection Act</strong>, and shows what applies,
+why, the exact provision and source, and the engineering work it means.</p>
+
+<div class="note">Not sure about a question? Leave it on <strong>Not sure</strong>: ClausePath will say what it still
+needs instead of guessing. There are no text boxes, so no personal data is collected; your answers stay
+in the page link, so you can bookmark or share a result.
+<br><a href="/check?{{ example_query }}">See an example first</a>: a Colombo support chatbot for customers in the EU
+that sends chat text to a foreign LLM API.</div>
+
+{% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+
+<form method="get" action="/check">
+{% for group in groups %}
+  <h2>{{ group.label }}</h2>
+  <div class="card">
+  {% for item in group.facts %}
+    <div class="q" id="{{ item.fact.id }}"><fieldset>
+      <legend>{{ item.fact.question }}</legend>
+      {% if item.fact.help %}<p class="help">{{ item.fact.help }}</p>{% endif %}
+      <div class="choices">
+        {% for value, label in [("yes", "Yes"), ("no", "No"), ("unknown", "Not sure")] %}
+        <label><input type="radio" name="{{ item.fact.id }}" value="{{ value }}"
+               {% if item.answer == value %}checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+      </div>
+    </fieldset></div>
+  {% endfor %}
+  </div>
+{% endfor %}
+
+  <label class="confirm"><input type="checkbox" name="confirm" value="yes" required>
+    <span>I have reviewed these answers. They describe one product as it is today.</span></label>
+  <div class="actions">
+    <button class="btn" type="submit">Check my product</button>
+    <span class="muted small">Rules decide every result. No AI model guesses the answer.</span>
+  </div>
+</form>
+{% endblock %}
