@@ -140,6 +140,7 @@ Reproduce it with `python scripts/download_model.py`, then `python -m scripts.ev
 |---|---|
 | `GET /` | Web form: the questionnaire as yes / no / not sure choices |
 | `GET /check?…&confirm=yes` | Web result page, one law at a time or both side by side (`view=compare`); the answers are in the link, so a result can be shared |
+| `GET /search` | Web page to search the law in everyday words |
 | `GET /v1/facts` | The questionnaire |
 | `POST /v1/assess` | Assess **confirmed** answers (unconfirmed answers and unknown questions are refused with 422) |
 | `POST /v1/search` | Find passages of the law: `{"question": "...", "jurisdiction": "LK", "method": "meaning"}` (only the question is required; `method` can be `keyword`) |

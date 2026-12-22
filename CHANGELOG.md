@@ -6,6 +6,7 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 ### Added
+- "Search the law" web page (`/search`): results with the full text, amendments and links to the official PDF. Questions are sent with POST, so they are not in links or the access log, and they are not saved.
 - Search by meaning in `POST /v1/search` (default), with a small embedding model that runs inside the app. On 30 unseen questions it finds a right passage in the top five for 53%, against 30% for keywords. `method: "keyword"` keeps BM25.
 - `POST /v1/search`: keyword search over the law texts with BM25 written from scratch, and an evaluation on 40 labelled questions (`evaluation/`, `scripts/evaluate_search.py`).
 - The exact law under every finding: `evidence` and `passages` in `POST /v1/assess`, and "Show the law" on the web result page, with links to the page in the official PDF. Start-up fails if a rule cites a missing passage or an amended section without its amendment.
