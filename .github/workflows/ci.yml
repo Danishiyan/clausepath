@@ -63,6 +63,9 @@ jobs:
           curl -fs http://localhost:8080/health
           curl -fs http://localhost:8080/ready
           curl -fs http://localhost:8080/version
+          curl -fs -X POST http://localhost:8080/v1/assess \
+            -H 'Content-Type: application/json' \
+            -d '{"facts": {"is_ai_system": "yes"}, "confirmed": true}'
       - name: Show container logs if the smoke test failed
         if: failure()
         run: docker logs app
