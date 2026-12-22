@@ -1,0 +1,52 @@
+# Questions that measure the law search (scripts/evaluate_search.py).
+# Written and labelled BEFORE the search code existed, by reading the law's own structure.
+# `relevant`: any one of these passages answers the question.
+# split dev  = used while choosing settings.
+# split test = held back until the settings were fixed, then scored with and without the word
+#              dictionary described in the README. Don't tune on these.
+version: "1"
+questions:
+  # --- dev: EU AI Act ---
+  - {id: d01, split: dev, question: "Do I have to tell users they are chatting with a bot?", relevant: ["eu-aia:art50(1)"]}
+  - {id: d02, split: dev, question: "What is the biggest fine for using a banned AI practice?", relevant: ["eu-aia:art99(3)"]}
+  - {id: d03, split: dev, question: "Must I label deepfake videos made with AI?", relevant: ["eu-aia:art50(4)", "eu-aia:art50(2)"]}
+  - {id: d04, split: dev, question: "Do my employees need AI training?", relevant: ["eu-aia:art4(1)"]}
+  - {id: d05, split: dev, question: "What counts as an AI system?", relevant: ["eu-aia:art3(1)"]}
+  - {id: d06, split: dev, question: "Which uses of AI are forbidden?", relevant: ["eu-aia:art5(1)"]}
+  - {id: d07, split: dev, question: "How long must I keep the logs of a high-risk system?", relevant: ["eu-aia:art19(1)", "eu-aia:art26(6)"]}
+  - {id: d08, split: dev, question: "Who has to supervise the AI while it is running?", relevant: ["eu-aia:art14(1)", "eu-aia:art14(4)", "eu-aia:art26(2)"]}
+  - {id: d09, split: dev, question: "Does the AI Act apply to a company outside Europe?", relevant: ["eu-aia:art2(1)"]}
+  - {id: d10, split: dev, question: "What quality should training data have?", relevant: ["eu-aia:art10(3)", "eu-aia:art10(2)"]}
+  - {id: d11, split: dev, question: "How fast do I have to report a serious incident?", relevant: ["eu-aia:art73(2)"]}
+  - {id: d12, split: dev, question: "Are fines lower for startups?", relevant: ["eu-aia:art99(6)"]}
+  # --- dev: Sri Lanka PDPA ---
+  - {id: d13, split: dev, question: "Can I send customer data to a server in another country?", relevant: ["lk-pdpa-amd-2025:s10", "lk-pdpa:s26"]}
+  - {id: d14, split: dev, question: "Do I have to encrypt personal data?", relevant: ["lk-pdpa:s10"]}
+  - {id: d15, split: dev, question: "How long can I store user data?", relevant: ["lk-pdpa:s9"]}
+  - {id: d16, split: dev, question: "What must I do after a data leak?", relevant: ["lk-pdpa:s23"]}
+  - {id: d17, split: dev, question: "Do I need a data protection officer?", relevant: ["lk-pdpa:s20", "lk-pdpa-amd-2025:s7"]}
+  - {id: d18, split: dev, question: "Can a user ask me to delete their data?", relevant: ["lk-pdpa:s16"]}
+  - {id: d19, split: dev, question: "What must my contract with a cloud provider cover?", relevant: ["lk-pdpa:s21"]}
+  - {id: d20, split: dev, question: "Can I send marketing messages without permission?", relevant: ["lk-pdpa:s27"]}
+  # --- test: EU AI Act ---
+  - {id: t01, split: test, question: "When and how must the AI notice be shown to people?", relevant: ["eu-aia:art50(5)"]}
+  - {id: t02, split: test, question: "Does AI-written text need a machine-readable mark?", relevant: ["eu-aia:art50(2)"]}
+  - {id: t03, split: test, question: "Do I have to warn people about emotion recognition?", relevant: ["eu-aia:art50(3)"]}
+  - {id: t04, split: test, question: "What does deployer mean?", relevant: ["eu-aia:art3(4)"]}
+  - {id: t05, split: test, question: "What is a general-purpose AI model?", relevant: ["eu-aia:art3(63)"]}
+  - {id: t06, split: test, question: "When do the rules of the AI Act start?", relevant: ["eu-aia:art113"]}
+  - {id: t07, split: test, question: "If I modify someone else's high-risk system, do I become the provider?", relevant: ["eu-aia:art25(1)"]}
+  - {id: t08, split: test, question: "Must my system record events automatically?", relevant: ["eu-aia:art12(1)"]}
+  - {id: t09, split: test, question: "How do I protect the system from hackers?", relevant: ["eu-aia:art15(5)"]}
+  - {id: t10, split: test, question: "Must I tell workers before using AI at the workplace?", relevant: ["eu-aia:art26(7)"]}
+  - {id: t11, split: test, question: "Can someone ask for an explanation of a decision made with AI?", relevant: ["eu-aia:art86(1)"]}
+  - {id: t12, split: test, question: "Where can small companies test AI under supervision before launch?", relevant: ["eu-aia:art57(1)", "eu-aia:art57(5)", "eu-aia:art62(1)", "eu-aia:art3(55)"]}
+  # --- test: Sri Lanka PDPA ---
+  - {id: t13, split: test, question: "Which companies does the Sri Lankan data law cover?", relevant: ["lk-pdpa:s2"]}
+  - {id: t14, split: test, question: "Can I collect more information than I need?", relevant: ["lk-pdpa:s7"]}
+  - {id: t15, split: test, question: "What if stored personal data is wrong or out of date?", relevant: ["lk-pdpa:s8", "lk-pdpa:s15"]}
+  - {id: t16, split: test, question: "Can a user take back their consent?", relevant: ["lk-pdpa:s14"]}
+  - {id: t17, split: test, question: "Can someone challenge a decision made only by a computer?", relevant: ["lk-pdpa:s18"]}
+  - {id: t18, split: test, question: "When is an impact assessment needed?", relevant: ["lk-pdpa:s24"]}
+  - {id: t19, split: test, question: "How big can the penalty be for breaking the data protection law?", relevant: ["lk-pdpa:s38"]}
+  - {id: t20, split: test, question: "What must a company that processes data for another company do?", relevant: ["lk-pdpa:s22"]}
