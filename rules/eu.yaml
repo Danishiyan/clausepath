@@ -1,0 +1,39 @@
+# EU AI Act rules. Every rule is data: named lists of fact IDs, never code.
+# Order of checks (src/rules/engine.py): requires -> scope_any -> exceptions
+# -> review_exceptions -> missing facts -> APPLIES.
+version: "1"
+jurisdiction: EU
+rules:
+  - id: eu.art50_1.interaction_disclosure
+    version: "1"
+    title: Tell people they are interacting with an AI system
+    provision: AI Act Art. 50(1)
+    source_id: eu-aia
+    role: provider
+    applies_from: 2026-08-02
+    requires: [is_ai_system, offered_under_own_name, interacts_directly_with_people]
+    scope_any: [placed_on_eu_market, output_used_in_eu]
+    exceptions: [authorised_for_criminal_law]
+    # "Obvious to a reasonably well-informed person" is a judgement, so a "yes"
+    # goes to human review instead of being accepted as DOES_NOT_APPLY.
+    review_exceptions: [ai_obvious_to_user]
+
+  - id: eu.art4.ai_literacy.provider
+    version: "1"
+    title: Take measures to support AI literacy of staff
+    provision: AI Act Art. 4
+    source_id: eu-aia
+    role: provider
+    applies_from: 2025-02-02
+    requires: [is_ai_system, offered_under_own_name, staff_operate_system]
+    scope_any: [placed_on_eu_market, output_used_in_eu]
+
+  - id: eu.art4.ai_literacy.deployer
+    version: "1"
+    title: Take measures to support AI literacy of staff
+    provision: AI Act Art. 4
+    source_id: eu-aia
+    role: deployer
+    applies_from: 2025-02-02
+    requires: [is_ai_system, used_under_own_authority, staff_operate_system]
+    scope_any: [established_in_eu, output_used_in_eu]
