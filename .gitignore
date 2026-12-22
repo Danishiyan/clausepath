@@ -18,6 +18,9 @@ data/raw/*
 data/processed/*
 !data/*/.gitkeep
 
+# Downloaded law PDFs (rebuilt by scripts/build_corpus.py)
+.cache/
+
 # Trained models (re-create by running the training script)
 models/*
 !models/.gitkeep

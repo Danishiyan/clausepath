@@ -7,7 +7,7 @@ from src.rules.sources import SourceRegister
 def test_register_loads_with_official_urls(sources):
     by_id = sources.by_id()
     assert by_id["eu-aia"].type == "law"
-    assert by_id["lk-pdpa"].url.host == "documents.gov.lk"
+    assert by_id["lk-pdpa"].url.host == "www.dpa.gov.lk"
 
 
 def test_every_rule_cites_a_registered_law(all_rules, sources):
