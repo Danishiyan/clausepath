@@ -20,11 +20,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN useradd --create-home --uid 1000 appuser \
     && chown appuser:appuser /app
 
+# The embedding model, at a pinned version and checked by SHA-256. It rarely changes,
+# so it is downloaded before the code is copied and stays cached.
+COPY scripts/download_model.py scripts/download_model.py
+RUN python scripts/download_model.py && chown -R appuser:appuser models
+
 COPY --chown=appuser:appuser configs/ configs/
 COPY --chown=appuser:appuser src/ src/
 COPY --chown=appuser:appuser rules/ rules/
 COPY --chown=appuser:appuser corpus/ corpus/
-RUN mkdir -p models
 USER appuser
 
 # Cloud platforms set PORT; 8000 is the default for running locally.
