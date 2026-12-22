@@ -7,6 +7,7 @@ decision. The corpus is only for showing the law behind a finding and for search
 | File | What it holds |
 |---|---|
 | `chunks.jsonl` | One passage per line: `id`, `source_id`, `ref`, `title`, `text`, `page`, amendment links |
+| `vectors.npy`, `vectors.json` | One embedding per 150-word piece of text, and the model and corpus version they belong to |
 | `manifest.json` | Each source's URL, pinned SHA-256, version and passage count |
 
 ## How it is built
@@ -30,6 +31,13 @@ The two Sri Lankan PDFs download automatically.
    and soft hyphens are removed. Sri Lankan section titles are read from the margin notes.
 4. Passages from Act No. 22 of 2025 are linked to the PDPA sections they change
    (`amends` / `amended_by`).
+
+After a change to the passages, rebuild the vectors, or the app refuses to start:
+
+```bash
+python scripts/download_model.py     # once
+python -m scripts.build_vectors      # add --check to compare without writing
+```
 
 The app reads only these committed files at run time. pdfplumber is a build tool,
 not a runtime dependency.

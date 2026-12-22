@@ -60,7 +60,7 @@ flowchart LR
 - **Checked at load time:** every fact a rule uses must exist in the questionnaire, every rule must cite an official **law** in the source register (guidance can explain a result but never decide it), and every question must be used by at least one rule.
 - **From finding to work items:** when a duty applies or needs review, the finding lists engineering tasks by lifecycle stage (design → build → deploy → monitor), stored in the same rule file. Tasks are practical guidance; they never change a result.
 - **The law behind every finding:** each rule names the passages it relies on, and the finding shows their exact text with a link to the page in the official PDF. The service refuses to start if a rule cites a missing passage, or an amended section without the text that amended it. How the texts are built and their reuse terms: [corpus/README.md](corpus/README.md).
-- **Search the law:** `POST /v1/search` ranks passages with BM25, written from scratch in [src/search.py](src/search.py). It helps a person find text and never decides a result. An amended section always comes with its amendments.
+- **Search the law:** `POST /v1/search` finds passages by meaning with a small embedding model ([src/semantic.py](src/semantic.py)), or by keyword with BM25 written from scratch ([src/search.py](src/search.py)). It helps a person find text and never decides a result. An amended section always comes with its amendments.
 - **No LLM decides anything.** An optional LLM will later turn a plain-language description into proposed answers, which the user confirms before assessment.
 
 ## Example
@@ -114,20 +114,25 @@ Findings also list their `evidence` (passage IDs), and the response sends each p
 
 ## How good is the search?
 
-40 questions in everyday words ("Can a user take back their consent?"), labelled with the right passages before the search code was written. 20 were used during development and 20 were held back.
+70 questions in everyday words ("Can a user take back their consent?"), each labelled with the passages that answer it. The first 40 were used for development. The last 30 were written before the search by meaning existed, and it was scored on them once, after every choice was fixed.
 
-| Held-back questions (20), 714 passages | hit@1 | hit@5 | MRR |
+| 30 unseen questions, 714 passages | hit@1 | hit@5 | MRR |
 |---|---|---|---|
-| Baseline: count matching words | 0.25 | 0.35 | 0.30 |
-| **BM25** | **0.35** | **0.65** | **0.47** |
+| Baseline: count matching words | 0.10 | 0.23 | 0.15 |
+| Keyword search (BM25, written from scratch) | 0.10 | 0.30 | 0.19 |
+| **Search by meaning (embeddings)** | **0.20** | **0.53** | **0.36** |
 
 hit@5 is the share of questions with a right passage in the first five results. MRR averages 1/rank of the first right passage.
 
-- **What it misses:** questions whose words differ from the law's. People write "hackers"; the law writes "unauthorised third parties".
-- **What did not work:** a hand-made dictionary of everyday to legal words raised hit@5 from 0.50 to 0.80 on the development questions, but left the held-back score at 0.65. It had only learned the development questions, so it was removed.
-- **Read the numbers with care:** the set is small (one question is worth 0.05), and the same author wrote the questions, the labels and the search.
+- **Why meaning helps:** people write "hackers"; the law writes "unauthorised third parties". Keywords can't connect the two, embeddings can.
+- **What did not work:**
+  - A hand-made dictionary of everyday to legal words raised BM25's hit@5 from 0.50 to 0.80 on 20 development questions and added nothing on 20 others. It was removed.
+  - Combining BM25 with embeddings (reciprocal rank fusion) scored lower than embeddings alone on the 40 development questions (hit@5 0.75 against 0.80), so the app uses embeddings alone.
+- **Read the numbers with care:** almost half of the unseen questions still have no right passage in the top five. On the 40 development questions the score was 0.80, so tuning scores were far too optimistic. The set is small, and the same author wrote the questions, the labels and the search.
 
-Reproduce it with `python -m scripts.evaluate_search --split test --misses`.
+How it runs: a 34 MB model ([bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), MIT) works inside the app on the CPU, so questions are never sent to another service. Passage vectors are computed in advance. If the model is missing, the API falls back to keywords and says so in `method`.
+
+Reproduce it with `python scripts/download_model.py`, then `python -m scripts.evaluate_search --split final --misses`.
 
 ## API
 
@@ -137,7 +142,7 @@ Reproduce it with `python -m scripts.evaluate_search --split test --misses`.
 | `GET /check?…&confirm=yes` | Web result page, one law at a time or both side by side (`view=compare`); the answers are in the link, so a result can be shared |
 | `GET /v1/facts` | The questionnaire |
 | `POST /v1/assess` | Assess **confirmed** answers (unconfirmed answers and unknown questions are refused with 422) |
-| `POST /v1/search` | Find passages of the law by keyword: `{"question": "...", "jurisdiction": "LK"}` (jurisdiction is optional) |
+| `POST /v1/search` | Find passages of the law: `{"question": "...", "jurisdiction": "LK", "method": "meaning"}` (only the question is required; `method` can be `keyword`) |
 | `GET /health` · `GET /ready` · `GET /version` | Liveness, readiness (rules loaded and consistent), version |
 
 Interactive docs at `/docs` when the server is running.
@@ -147,6 +152,7 @@ Interactive docs at `/docs` when the server is running.
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
+python scripts/download_model.py # embedding model for the search (34 MB, once)
 python -m pytest                 # tests
 uvicorn src.api:app --reload     # web form at http://localhost:8000, API docs at /docs
 ```
@@ -169,7 +175,7 @@ docker run -p 8000:8000 clausepath
 - "Obvious that it is an AI" (Art. 50(1)) is a judgement, so a "yes" goes to human review.
 - PDPA s.26: the current text is shown, but which transfer route fits is left to a person.
 - The corpus holds articles and sections only, not the AI Act's recitals and annexes or the PDPA's schedules. PDPA sections keep their 2022 wording and are shown with the 2025 text that amended them.
-- The search matches words, not meaning (see the scores above).
+- The search misses the right passage for many questions (see the scores above).
 - Not legal advice.
 
 ## Documentation
