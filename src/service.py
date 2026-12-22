@@ -6,7 +6,7 @@ as the result from `POST /v1/assess` for the same answers.
 
 from datetime import date
 from functools import lru_cache
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from pydantic import BaseModel
 
@@ -16,6 +16,7 @@ from src.rules.engine import RuleSet, assess, load_all_rules
 from src.rules.models import Answer, Finding, Profile
 from src.rules.sources import SourceRegister, load_sources
 from src.search import SearchIndex
+from src.semantic import Embedder, SemanticIndex, model_available
 
 DISCLAIMER = (
     "ClausePath gives structured information, not legal advice. It covers selected "
@@ -81,7 +82,11 @@ class LawResult(BaseModel):
     amendments: list[Passage]  # the texts that changed this passage; read them together
 
 
+SearchMethod = Literal["meaning", "keyword"]
+
+
 class SearchResponse(BaseModel):
+    method: SearchMethod  # what was really used; scores of the two methods can't be compared
     results: list[LawResult]
     disclaimer: str
 
@@ -91,14 +96,28 @@ def search_index() -> SearchIndex:
     return SearchIndex(knowledge().corpus)
 
 
-def search_law(question: str, jurisdiction: str | None = None, limit: int = 5) -> SearchResponse:
-    """Find passages by keyword. An amended section always comes with its amendments."""
+@lru_cache
+def semantic_index() -> SemanticIndex | None:
+    """The meaning-based index, or None when the model has not been downloaded."""
+    return SemanticIndex(knowledge().corpus, Embedder()) if model_available() else None
+
+
+def search_law(
+    question: str,
+    jurisdiction: str | None = None,
+    limit: int = 5,
+    method: SearchMethod = "meaning",
+) -> SearchResponse:
+    """Find passages of the law. An amended section always comes with its amendments."""
     known = knowledge()
     source_ids = None
     if jurisdiction is not None:
         source_ids = {s.id for s in known.sources.sources if s.jurisdiction == jurisdiction}
-    hits = search_index().search(question, limit, source_ids)
+    by_meaning = semantic_index() if method == "meaning" else None
+    index = by_meaning or search_index()
+    hits = index.search(question, limit, source_ids)
     return SearchResponse(
+        method="meaning" if by_meaning else "keyword",
         results=[
             LawResult(
                 score=h.score,

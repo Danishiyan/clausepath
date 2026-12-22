@@ -184,10 +184,21 @@ def split_title(body: list[str]) -> tuple[str, list[str]]:
 
 
 def strip_trailing_headings(body: list[str]) -> list[str]:
-    """Drop chapter/section headings that belong to the next article."""
-    while body and (HEADING.match(body[-1]) or body[-1].isupper()):
+    """Drop chapter/section headings that belong to the next article.
+
+    A heading is "SECTION 2" followed by its title on the next one or two lines.
+    """
+    for i in range(max(len(body) - 4, 0), len(body)):
+        if HEADING.match(body[i]):
+            body = body[:i]
+            break
+    while body and body[-1].isupper():
         body = body[:-1]
     return body
+
+
+# A footnote marker left at the end of a paragraph: "... research and development. 1".
+FOOTNOTE_MARK = re.compile(r"(?<=\.) \d$")
 
 
 def parse_eu_articles(source: Source, path: Path) -> list[Chunk]:
@@ -240,7 +251,7 @@ def parse_eu_articles(source: Source, path: Path) -> list[Chunk]:
                     number=number,
                     paragraph=paragraph,
                     title=title,
-                    text=join_paragraph(lines),
+                    text=FOOTNOTE_MARK.sub("", join_paragraph(lines)),
                     page=page,
                 )
             )

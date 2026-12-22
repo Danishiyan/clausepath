@@ -6,6 +6,7 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 ### Added
+- Search by meaning in `POST /v1/search` (default), with a small embedding model that runs inside the app. On 30 unseen questions it finds a right passage in the top five for 53%, against 30% for keywords. `method: "keyword"` keeps BM25.
 - `POST /v1/search`: keyword search over the law texts with BM25 written from scratch, and an evaluation on 40 labelled questions (`evaluation/`, `scripts/evaluate_search.py`).
 - The exact law under every finding: `evidence` and `passages` in `POST /v1/assess`, and "Show the law" on the web result page, with links to the page in the official PDF. Start-up fails if a rule cites a missing passage or an amended section without its amendment.
 - Rules engine with five result states, per-role findings and timing (in operation / pending commencement).
@@ -18,6 +19,7 @@ All notable changes are recorded here. The format follows
 - Project skeleton: config, logging, API with /health, /ready and /version, tests, CI, Docker.
 
 ### Fixed
+- Corpus: section headings and footnote numbers at the end of 28 AI Act passages were removed.
 - Corpus: the last word of two AI Act article titles was stored as a separate passage (716 → 714 passages).
 - PDPA s.26 rule (version 2) now follows the section as replaced by Act No. 22 of 2025.
 - Corpus text: words split by the PDF layout, margin notes inside sentences and the printer's imprint.

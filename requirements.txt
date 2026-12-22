@@ -5,3 +5,7 @@ uvicorn==0.54.0
 pyyaml==6.0.3
 pydantic==2.13.5
 jinja2==3.1.6
+# Search by meaning: runs a small embedding model on the CPU, without PyTorch.
+numpy==2.5.3
+onnxruntime==1.29.0
+tokenizers==0.23.3

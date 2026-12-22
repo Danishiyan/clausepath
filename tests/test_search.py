@@ -57,7 +57,7 @@ def test_no_shared_word_means_no_result():
 def test_every_label_points_to_a_real_passage():
     questions = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))["questions"]
     corpus = load_corpus()
-    assert len({q["id"] for q in questions}) == len(questions) == 40
+    assert len({q["id"] for q in questions}) == len(questions) == 70
     assert all(r in corpus for q in questions for r in q["relevant"])
 
 

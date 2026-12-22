@@ -17,6 +17,7 @@ import yaml
 
 from src.corpus import load_corpus
 from src.search import SearchIndex, tokenize
+from src.semantic import Embedder, SemanticIndex, model_available
 
 QUESTIONS = Path(__file__).resolve().parents[1] / "evaluation" / "search_questions.yaml"
 Ranker = Callable[[str], list[str]]
@@ -28,6 +29,10 @@ def load_questions(split: str) -> list[dict]:
 
 
 def bm25(index: SearchIndex) -> Ranker:
+    return lambda question: [h.passage.id for h in index.search(question, limit=10)]
+
+
+def by_meaning(index: SemanticIndex) -> Ranker:
     return lambda question: [h.passage.id for h in index.search(question, limit=10)]
 
 
@@ -57,12 +62,18 @@ def measure(rank: Ranker, questions: list[dict]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    parser.add_argument("--split", choices=["dev", "test", "final"], default="dev")
     parser.add_argument("--misses", action="store_true")
     args = parser.parse_args()
-    questions, index = load_questions(args.split), SearchIndex(load_corpus())
+    corpus = load_corpus()
+    questions, index = load_questions(args.split), SearchIndex(corpus)
+    rankers = {"word overlap": word_overlap(index), "BM25": bm25(index)}
+    if model_available():
+        rankers["by meaning"] = by_meaning(SemanticIndex(corpus, Embedder()))
+    else:
+        print("search by meaning skipped: run python scripts/download_model.py first")
     print(f"{args.split}: {len(questions)} questions, {len(index.passages)} passages")
-    for name, rank in (("word overlap", word_overlap(index)), ("BM25", bm25(index))):
+    for name, rank in rankers.items():
         m = measure(rank, questions)
         print(f"{name:13} hit@1 {m['hit@1']:.2f}  hit@5 {m['hit@5']:.2f}  MRR {m['mrr']:.2f}")
     if args.misses:
