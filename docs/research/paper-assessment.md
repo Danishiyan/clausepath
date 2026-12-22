@@ -61,9 +61,9 @@ These five become the first rows of the labelled scenario set; each label must b
 - Is "not covered" an acceptable answer, or would it stop you using the tool?
 
 ## 7. To verify before Week 2
-- [ ] Art. 50(1) and 50(5) wording from the consolidated EUR-Lex text (copy exact text + paragraph IDs)
-- [ ] Revised Art. 4 wording (Omnibus) and its application date
-- [ ] Art. 2(1)(a)/(c) wording for third-country providers
+- [x] Art. 50(1) and 50(5) conditions checked against the consolidated text (27 Jul 2026)
+- [x] Revised Art. 4 wording (support the development of AI literacy; no guaranteed level) — replaced 27 Jul 2026
+- [x] Art. 2(1)(a)/(c) checked (third-country providers and deployers; output used in the Union)
 - [ ] S4 (staff-only tool) in the Commission Guidelines C/2026/6005
 - [ ] Reuse licence for the Guidelines text
 
@@ -112,13 +112,13 @@ The Colombo company now asks: "Does Sri Lanka's own data law apply to us, even t
 |---|---|---|
 | S6 Colombo chatbot, EU customers, assessed 22 Dec 2026 | LK-1 `APPLIES` with start date 1 Jan 2027 ("not yet in operation") | Assessment date before operation date |
 | S7 Same, assessed 5 Jan 2027 | LK-1 `APPLIES`, in operation | After 1 Jan 2027 |
-| S8 Company in Singapore, processing only in Singapore, customers in Sri Lanka | LK-1 `APPLIES` if it offers goods/services to or monitors people in Sri Lanka (s.2(1)(b), extraterritorial limbs — verify exact paragraph) | Extraterritorial reach |
+| S8 Company in Singapore, processing only in Singapore, customers in Sri Lanka | LK-1 `APPLIES` if it offers goods/services to (s.2(1)(b)(iii)) or monitors (s.2(1)(b)(iv)) people in Sri Lanka; the Authority may set rules on targeting/monitoring (s.2(2)) | Extraterritorial reach |
 | S9 Chatbot that stores no personal data (anonymous FAQ bot, no logs) | LK-1 `DOES_NOT_APPLY` (P-1 no) | No personal data |
 | S10 User asks about data-subject access requests | LK-5 `NOT_COVERED` + pending commencement | Part II not in operation |
 
 ## 13. To verify before Week 2 (Sri Lanka)
-- [ ] Exact wording of s.2(1)(a), (b)(i)–(v) from the consolidated Act (incl. Act No. 22 of 2025)
-- [ ] Section numbers inside Part I and Part III (processing principles, processor arrangement, DPO, impact assessment, breach notification) — do not cite a section number until checked
+- [x] s.2(1)(a) and (b)(i)–(iv) checked (four limbs, not five) — see `wording-verification.md`
+- [x] Part I = s.4–12; Part III = s.20–26 (DPO = s.20); cross-border data flow = s.26 — individual sections cited when each rule is written
 - [ ] s.26 cross-border transfer text as amended, and any Authority directive on safeguards
 - [ ] Gazette 2498/16 text saved in the source register (date of Order 13 Jul 2026, published 22 Jul 2026)
 - [ ] Copyright: official legislative texts are excluded under IP Act No. 36 of 2003 s.8(b) — confirm wording

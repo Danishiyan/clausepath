@@ -1,7 +1,7 @@
 # Source register (Week 1 draft)
 
 > Every legal text or guidance document ClausePath may use as evidence. Nothing is ingested, quoted or cited unless it is in this register with status ✅.
-> **Status:** draft v0.1 · 22 Dec 2026 · becomes `data/sources.yaml` in Week 2 (the scheduled freshness check reads that file).
+> **Status:** draft v0.2 · 22 Dec 2026 · becomes `data/sources.yaml` in Week 2 (the scheduled freshness check reads that file).
 
 ## Fields
 | Field | Meaning |
@@ -18,8 +18,8 @@
 ## v1 core: EU
 | id | type | Document | authority | url | version / dates | reuse | status |
 |---|---|---|---|---|---|---|---|
-| `eu-aia` | law | Regulation (EU) 2024/1689 (AI Act) — use the **consolidated** text incl. the Omnibus | EU (EUR-Lex) | https://eur-lex.europa.eu/eli/reg/2024/1689/oj | Art. 4 from 2 Feb 2025 (reworded 27 Jul 2026) · Art. 50 from 2 Aug 2026 | EUR-Lex reuse with attribution (Commission reuse policy, CC BY 4.0 for EU-owned texts) — confirm exceptions | 🟡 consolidated-version date to record |
-| `eu-omnibus` | amending | Regulation (EU) 2026/1744 (Digital Omnibus on AI) | EU (EUR-Lex) | EUR-Lex ELI link to record | OJ 24 Jul 2026 · in force 27 Jul 2026 · Art. 50(2) grace to 2 Dec 2026 for systems on the market before 2 Aug 2026 | as above | 🟡 URL to record |
+| `eu-aia` | law | Regulation (EU) 2024/1689 (AI Act) — **consolidated text as at 27 Jul 2026** (incl. the Omnibus) | EU (EUR-Lex) | https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng/pdf | Art. 4 from 2 Feb 2025 (replaced 27 Jul 2026) · Art. 50 from 2 Aug 2026 | EUR-Lex reuse with attribution (Commission reuse policy, CC BY 4.0 for EU-owned texts) — confirm exceptions | ✅ version · 🟡 reuse wording |
+| `eu-omnibus` | amending | Regulation (EU) 2026/1744 (Digital Omnibus on AI) | EU (EUR-Lex) | http://data.europa.eu/eli/reg/2026/1744/oj | OJ 24 Jul 2026 · in force 27 Jul 2026 · Art. 50(2) grace to 2 Dec 2026 for systems on the market before 2 Aug 2026 | as above | ✅ |
 | `eu-guide-50` | guidance | Commission Guidelines on transparency obligations under Article 50 (C/2026/6005) | European Commission | https://eur-lex.europa.eu/eli/C/2026/6005 | 2026 | as above — confirm | 🟡 reuse to confirm |
 | `eu-faq-50` | guidance | Commission FAQ: transparency obligations under Article 50 | European Commission (Digital Strategy) | https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act | page date to record | Commission website reuse policy — confirm | 🟡 |
 | `eu-checker` | secondary | EU AI Act Compliance Checker (beta) / AI Act Service Desk | European Commission | https://ai-act-service-desk.ec.europa.eu/ | — | link only | ✅ link only (comparison, not evidence) |
@@ -52,7 +52,7 @@ Law-firm notes, news and unofficial article sites (e.g. artificialintelligenceac
 5. Any new source = a PR that adds a row here first.
 
 ## To finish this week
-- [ ] Record the EUR-Lex consolidated version date of the AI Act and the Omnibus ELI link
+- [x] AI Act consolidated version (27 Jul 2026) and Omnibus ELI recorded
 - [ ] Confirm reuse terms for EUR-Lex texts and the Commission guidelines/FAQ
 - [ ] Confirm IP Act s.8(b) wording and URL
 - [ ] Vietnam: official English source + reuse terms (needed before the Week 4 gate)
