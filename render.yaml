@@ -1,0 +1,16 @@
+# Render Blueprint: one free Docker web service built from this repo's Dockerfile.
+# Reference: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: clausepath
+    runtime: docker
+    plan: free
+    region: singapore # closest region to Sri Lanka; cannot be changed after creation
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # /ready loads and cross-checks the rules, facts and sources, so a deploy with broken
+    # rule files never replaces a working one.
+    healthCheckPath: /ready
+    # Deploy only after GitHub CI (lint, tests, Docker smoke test) has passed on main.
+    autoDeployTrigger: checksPass
