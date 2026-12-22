@@ -12,6 +12,7 @@ from src.log import setup_logging
 from src.rules.catalogue import Fact, UnknownFactError
 from src.rules.models import Answer
 from src.service import (
+    QUESTION_LENGTH,
     AssessResponse,
     SearchMethod,
     SearchResponse,
@@ -45,7 +46,7 @@ class SearchRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    question: str = Field(min_length=3, max_length=200)
+    question: str = Field(min_length=QUESTION_LENGTH[0], max_length=QUESTION_LENGTH[1])
     jurisdiction: Literal["EU", "LK"] | None = None
     limit: int = Field(default=5, ge=1, le=10)
     method: SearchMethod = "meaning"

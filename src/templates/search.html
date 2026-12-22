@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Search the law - ClausePath{% endblock %}
+{% block style %}
+  .field { margin: 0 0 14px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .field input, .field select { width: 100%; padding: 11px 12px; font: inherit; color: var(--ink);
+    background: var(--card); border: 1px solid #8b949e; border-radius: 8px; }
+  .field input:focus-visible, .field select:focus-visible, .btn:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--brand); outline-offset: 2px; }
+  .hit h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .hit p { margin: 6px 0; }
+  .hit h4 { margin: 14px 0 4px; font-size: .95rem; }
+  .hit summary { cursor: pointer; font-weight: 600; color: var(--brand); }
+  .hit blockquote { margin: 8px 0; padding: 8px 14px; border-left: 3px solid var(--line);
+    white-space: pre-line; overflow-wrap: anywhere; }
+  .amended { color: var(--review); font-weight: 600; }
+  .examples { padding-left: 20px; margin: 6px 0 0; }
+{% endblock %}
+{% block content %}
+<h1>Search the law</h1>
+<p class="lead">Ask in everyday words. ClausePath shows the passages of the <strong>EU AI Act</strong> and
+<strong>Sri Lanka's Personal Data Protection Act</strong> closest in meaning, word for word.</p>
+
+{% if error %}<div class="error" role="alert" id="error">{{ error }}</div>{% endif %}
+
+<form method="post" action="/search" class="card">
+  <div class="field">
+    <label for="question">Your question</label>
+    <input id="question" name="question" type="text" required minlength="3" maxlength="{{ max_length }}"
+           value="{{ question }}" autocomplete="off" aria-describedby="privacy{{ ' error' if error }}">
+  </div>
+  <div class="field">
+    <label for="jurisdiction">Which law?</label>
+    <select id="jurisdiction" name="jurisdiction">
+      <option value="">Both laws</option>
+      {% for code, label in jurisdictions.items() %}
+      <option value="{{ code }}" {% if jurisdiction == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn" type="submit">Search</button>
+  <p class="small muted" id="privacy">Please don't type names or other personal data. Your question is
+  handled inside this app. It isn't saved and isn't passed to any AI service.</p>
+</form>
+
+{% if hits is none %}
+<div class="card">
+  <strong>Questions you can try</strong>
+  <ul class="examples">
+    <li>Can a user take back their consent?</li>
+    <li>How do I protect the system from hackers?</li>
+    <li>Which uses of AI are forbidden?</li>
+  </ul>
+</div>
+{% elif hits %}
+<h2>Closest passages</h2>
+<div class="note">These are search results, not an answer. The best passage is not always first, and it can be
+missing: on 30 test questions, a right passage was in the top five for about half.
+{% if method == "keyword" %}<br>Search by meaning is not available right now, so these results match words only.{% endif %}</div>
+{% for h in hits %}
+<article class="card hit">
+  <h3>{{ loop.index }}. {{ h.passage.label }} · {{ h.passage.title }}</h3>
+  <p>{{ h.passage.text | replace("\n", " ") | truncate(220) }}</p>
+  {% if h.amendments %}<p class="small amended">Changed by the 2025 amendment. Open the full text to read both.</p>{% endif %}
+  <details>
+    <summary>Read the full text</summary>
+    <blockquote>{{ h.passage.text }}</blockquote>
+    <p class="small"><a href="{{ h.passage.url }}" rel="noopener noreferrer">Check it in the official PDF, page {{ h.passage.page }}</a></p>
+    {% for a in h.amendments %}
+    <h4>{{ a.label }} · {{ a.title }}</h4>
+    <blockquote>{{ a.text }}</blockquote>
+    <p class="small"><a href="{{ a.url }}" rel="noopener noreferrer">Check it in the official PDF, page {{ a.page }}</a></p>
+    {% endfor %}
+  </details>
+</article>
+{% endfor %}
+<p class="small muted">To find out which duties apply to your product, use <a href="/">Check a product</a>: there, rules decide, not search.</p>
+{% else %}
+<div class="card">No passage matched. Try other words.</div>
+{% endif %}
+{% include "law_sources.html" %}
+{% endblock %}
