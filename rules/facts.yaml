@@ -1,0 +1,97 @@
+# Fact catalogue: every question the rules engine may ask.
+# A profile may only use fact IDs listed here. Answers are yes / no / unknown.
+# `feeds` names the legal test the fact is needed for (checked in wording-verification.md).
+version: "1"
+facts:
+  # --- EU AI Act -------------------------------------------------------------
+  - id: is_ai_system
+    question: Is the product an AI system (for example, it uses a machine-learning model or an LLM)?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 3(1)
+  - id: offered_under_own_name
+    question: Did your company develop the system and offer it under its own name or brand?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 3(3) (provider)
+  - id: used_under_own_authority
+    question: Does your company itself use the system (for example, on its own website)?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 3(4) (deployer)
+  - id: established_in_eu
+    question: Is your company established or located in the EU?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 2(1)(b)
+  - id: placed_on_eu_market
+    question: Is the system offered to or put into service for people or businesses in the EU?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 2(1)(a)
+  - id: output_used_in_eu
+    question: Is the system's output (answers, decisions, content) used in the EU?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 2(1)(c)
+  - id: interacts_directly_with_people
+    question: Do people interact with the system directly (for example, chat with it)?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 50(1)
+  - id: ai_obvious_to_user
+    question: Would a reasonably well-informed person find it obvious they are dealing with an AI?
+    help: This is a judgement. If you are not sure, answer "unknown".
+    jurisdictions: [EU]
+    feeds: AI Act Art. 50(1) exception
+  - id: authorised_for_criminal_law
+    question: Is the system authorised by law to detect, prevent, investigate or prosecute crime?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 50(1) exception
+  - id: generates_synthetic_content
+    question: Does the system generate text, images, audio or video?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 50(2) (not covered in v1)
+  - id: emotion_or_biometric_categorisation
+    question: Does the system recognise emotions or sort people by biometric data?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 50(3) (not covered in v1)
+  - id: risk_signal
+    question: Could the system be used in a sensitive area (for example hiring, credit, education, policing)?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 5, Art. 6 and Annex III (screening only)
+  - id: staff_operate_system
+    question: Do staff or contractors operate or use the system on your company's behalf?
+    jurisdictions: [EU]
+    feeds: AI Act Art. 4
+
+  # --- Sri Lanka PDPA ----------------------------------------------------------
+  - id: processes_personal_data
+    question: Does the system process personal data (names, emails, order numbers, chat text about a person)?
+    jurisdictions: [LK]
+    feeds: PDPA s.2
+  - id: processing_in_sri_lanka
+    question: Does any of the processing happen in Sri Lanka (team, servers or code run there)?
+    jurisdictions: [LK]
+    feeds: PDPA s.2(1)(a)
+  - id: domiciled_in_sri_lanka
+    question: Is your company domiciled or ordinarily resident in Sri Lanka?
+    jurisdictions: [LK]
+    feeds: PDPA s.2(1)(b)(i)
+  - id: incorporated_in_sri_lanka
+    question: Is your company incorporated or established under Sri Lankan law?
+    jurisdictions: [LK]
+    feeds: PDPA s.2(1)(b)(ii)
+  - id: offers_to_people_in_sri_lanka
+    question: Do you offer goods or services to people in Sri Lanka?
+    jurisdictions: [LK]
+    feeds: PDPA s.2(1)(b)(iii)
+  - id: monitors_people_in_sri_lanka
+    question: Do you monitor the behaviour of people in Sri Lanka?
+    jurisdictions: [LK]
+    feeds: PDPA s.2(1)(b)(iv)
+  - id: decides_purpose_and_means
+    question: Does your company decide why and how the personal data is processed?
+    jurisdictions: [LK]
+    feeds: PDPA Part III (controller)
+  - id: uses_processors
+    question: Does another company process the data for you (for example an LLM API or cloud host)?
+    jurisdictions: [LK]
+    feeds: PDPA Part III (processor)
+  - id: data_leaves_sri_lanka
+    question: Is personal data sent outside Sri Lanka (for example to a foreign LLM API)?
+    jurisdictions: [LK]
+    feeds: PDPA s.26
