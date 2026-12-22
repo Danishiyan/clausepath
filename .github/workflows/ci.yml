@@ -43,6 +43,8 @@ jobs:
             requirements-dev.txt
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
+      - name: Download the embedding model
+        run: python scripts/download_model.py
       - name: Run tests
         run: python -m pytest -v
 
@@ -66,6 +68,9 @@ jobs:
           curl -fs -X POST http://localhost:8080/v1/assess \
             -H 'Content-Type: application/json' \
             -d '{"facts": {"is_ai_system": "yes"}, "confirmed": true}'
+          curl -fs -X POST http://localhost:8080/v1/search \
+            -H 'Content-Type: application/json' \
+            -d '{"question": "Which uses of AI are forbidden?"}' | grep -q '"method":"meaning"'
       - name: Show container logs if the smoke test failed
         if: failure()
         run: docker logs app
