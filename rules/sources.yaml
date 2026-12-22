@@ -1,0 +1,41 @@
+# Source register (machine-readable). Every rule's source_id must point here.
+# Only `law` sources may decide a result; `guidance` may only support an explanation.
+# Human-readable notes and open checks: docs/research/source-register.md
+version: "1"
+sources:
+  - id: eu-aia
+    type: law
+    title: Regulation (EU) 2024/1689 (AI Act), consolidated text as at 27 Jul 2026
+    authority: European Union (EUR-Lex)
+    url: https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng/pdf
+    jurisdiction: EU
+  - id: eu-omnibus
+    type: amending
+    title: Regulation (EU) 2026/1744 (Digital Omnibus on AI)
+    authority: European Union (EUR-Lex)
+    url: http://data.europa.eu/eli/reg/2026/1744/oj
+    jurisdiction: EU
+  - id: eu-guide-50
+    type: guidance
+    title: Commission Guidelines on transparency obligations under Article 50 (C/2026/6005)
+    authority: European Commission
+    url: https://eur-lex.europa.eu/eli/C/2026/6005
+    jurisdiction: EU
+  - id: lk-pdpa
+    type: law
+    title: Personal Data Protection Act, No. 9 of 2022
+    authority: Government of Sri Lanka
+    url: https://documents.gov.lk/view/acts/2022/3/09-2022_E.pdf
+    jurisdiction: LK
+  - id: lk-pdpa-amd-2025
+    type: amending
+    title: Personal Data Protection (Amendment) Act, No. 22 of 2025
+    authority: Data Protection Authority of Sri Lanka
+    url: https://dpa.gov.lk/acts/22-2025_E_251104_201549.pdf
+    jurisdiction: LK
+  - id: lk-gazette-2498-16
+    type: commencement
+    title: Extraordinary Gazette No. 2498/16 (s.2, s.3, Part I, Part III from 1 Jan 2027)
+    authority: Government of Sri Lanka
+    url: https://documents.gov.lk/view/egz/2026/7/2498-16_E.pdf
+    jurisdiction: LK
