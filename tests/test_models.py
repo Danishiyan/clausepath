@@ -68,3 +68,8 @@ def test_pending_commencement_only_on_not_covered_without_date():
             pending_commencement=True,
             applies_from=date(2027, 1, 1),
         )
+
+
+def test_in_operation_needs_a_start_date():
+    with pytest.raises(ValidationError):
+        Finding(**BASE, state=ResultState.APPLIES, in_operation=True)

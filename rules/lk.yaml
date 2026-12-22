@@ -1,0 +1,73 @@
+# Sri Lanka Personal Data Protection Act, No. 9 of 2022 (as amended by Act No. 22 of 2025).
+# s.2, s.3, Part I and Part III are in operation from 1 Jan 2027 (Gazette 2498/16).
+# Section ranges checked in docs/research/wording-verification.md.
+version: "1"
+jurisdiction: LK
+rules:
+  - id: lk.part1.processing_obligations
+    version: "1"
+    title: Follow the data processing obligations
+    provision: PDPA s.2(1) and Part I (ss.4-12)
+    source_id: lk-pdpa
+    role: controller
+    applies_from: 2027-01-01
+    requires: [processes_personal_data, decides_purpose_and_means]
+    # s.2(1)(a) processing in Sri Lanka, or s.2(1)(b)(i)-(iv) links to Sri Lanka.
+    scope_any: &pdpa_scope
+      - processing_in_sri_lanka
+      - domiciled_in_sri_lanka
+      - incorporated_in_sri_lanka
+      - offers_to_people_in_sri_lanka
+      - monitors_people_in_sri_lanka
+
+  - id: lk.part3.processor_arrangement
+    version: "1"
+    title: Put controller and processor duties in place
+    provision: PDPA Part III (ss.20-26)
+    source_id: lk-pdpa
+    role: controller
+    applies_from: 2027-01-01
+    requires: [processes_personal_data, decides_purpose_and_means, uses_processors]
+    scope_any: *pdpa_scope
+
+  - id: lk.s26.cross_border
+    version: "1"
+    title: Check the conditions for sending personal data abroad
+    provision: PDPA s.26
+    source_id: lk-pdpa
+    role: controller
+    applies_from: 2027-01-01
+    requires: [processes_personal_data, decides_purpose_and_means, data_leaves_sri_lanka]
+    scope_any: *pdpa_scope
+    when_met: REQUIRES_HUMAN_REVIEW
+    note: >-
+      Personal data leaves Sri Lanka (for example to a foreign LLM API). Whether the
+      transfer is allowed depends on safeguards under s.26 as amended; a person should check.
+
+  # --- Provisions with no commencement date yet ---------------------------------
+  - id: lk.part2.data_subject_rights
+    version: "1"
+    kind: flag
+    flag_state: NOT_COVERED
+    pending_commencement: true
+    title: Data subject rights
+    provision: PDPA Part II
+    source_id: lk-pdpa
+    role: controller
+    requires: [processes_personal_data]
+    note: >-
+      Part II is part of the Act but has no commencement date yet, so ClausePath makes
+      no claim about it.
+
+  - id: lk.part7.penalties
+    version: "1"
+    kind: flag
+    flag_state: NOT_COVERED
+    pending_commencement: true
+    title: Penalties
+    provision: PDPA Part VII
+    source_id: lk-pdpa
+    requires: [processes_personal_data]
+    note: >-
+      Part VII is part of the Act but has no commencement date yet, so ClausePath makes
+      no claim about it.
