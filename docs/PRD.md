@@ -3,7 +3,7 @@
 **Trace AI rules from your product's facts to the exact legal provision.**  
 *Explainable AI Regulatory Assessment Platform*
 
-> **Status:** v0.5 (22 Dec 2026; v0.5 adds related work and positioning, demand evidence, paper-assessment findings, downloadable checklist and risk screening; v0.4.2 moves personal preparation notes out of the public PRD). Reviewed and approved to start Week 1 research. No code before this PRD is merged.
+> **Status:** v0.5.1 (22 Dec 2026; v0.5.1 fixes the LLM and embedding choice after the provider terms check, puts the demo online from Week 2 and adds capped live AI extraction; v0.5 adds related work and positioning, demand evidence, paper-assessment findings, downloadable checklist and risk screening; v0.4.2 moves personal preparation notes out of the public PRD). Reviewed and approved to start Week 1 research. No code before this PRD is merged.
 > **Owner:** Danishiyan · **Project:** 3 of 4 portfolio projects · **Build:** 21 Dec 2026 → 7 Feb 2027 · **Buffer / DONE:** by Sun 14 Feb 2027 · **Budget:** US$0
 > **Repo:** `clausepath`, created from `ml-project-template`, "Protect main" ruleset on day 1.
 >
@@ -131,9 +131,9 @@ Example response for one check includes: `jurisdiction`, `check`, `status`, `mis
 ## 7. Deployment and environments
 | Environment | Features |
 |---|---|
-| **Public demo** (live, $0) | Manual questionnaire → rules → verified evidence → template explanations → checklist and comparison |
+| **Public demo** (live, $0, **online from the end of Week 2** and updated every week) | Manual questionnaire → rules → verified evidence → template explanations → checklist and comparison — always available. From Week 4: **"Describe your product" AI extraction** via Cloudflare Workers AI (zero data retention, not used for training), with a daily cap, per-IP rate limit, a "don't enter personal data" notice, and automatic fallback to the manual path when the cap is reached or the service is down |
 | **Local development** | Full LLM extraction, RAG and evaluation, only with providers whose terms permit it |
-| **Recorded demo** | The complete AI-powered workflow (clearly labelled as recorded) |
+| **Recorded demo** | The complete workflow including local-model evaluation (clearly labelled as recorded) |
 | **GitHub** | Reproducible code, rules, source register, evaluation results |
 
 - Gemini's free tier can't serve apps to EEA/UK/Swiss users and may use submitted data, so **no free-tier Gemini in the public demo**. If any LLM feature is ever exposed publicly, restrictions are enforced in the **backend**, not just hidden in the UI.
@@ -198,9 +198,9 @@ Progression: 1 document parsing → 2 legal chunking (article/paragraph, parent 
 | Week | Dates | Focus | Done when |
 |---|---|---|---|
 | 1 | 21–27 Dec | **Research, no code:** paper assessment, 3–5 developer interviews, source register, reuse checks (Vietnam), provider terms, scenario labels | Answers: what exactly we solve · what facts a defensible assessment needs · how we'll know it's correct |
-| 2 | 28 Dec–3 Jan | Python rules engine + unit tests (EU + Sri Lanka), 5 result states | A confirmed manual profile gives a repeatable, cited assessment |
+| 2 | 28 Dec–3 Jan | Python rules engine + unit tests (EU + Sri Lanka), 5 result states + **first live deploy** (walking skeleton: questionnaire → rules → findings on Render) | A confirmed manual profile gives a repeatable, cited assessment — **on a public URL** |
 | 3 | 4–10 Jan | Ingestion, keyword → vector → hybrid retrieval, retrieval eval | Article lookup works; keyword vs vector vs hybrid compared |
-| 4 | 11–17 Jan | LLM extraction (local/permitted) + fact confirmation + grounded explanations | User can correct facts and see evidence. **Gate check on Sun 17 Jan** |
+| 4 | 11–17 Jan | LLM extraction (local for evaluation; **live, capped AI extraction via Workers AI**) + fact confirmation + grounded explanations | User can correct facts and see evidence. **Gate check on Sun 17 Jan** |
 | 5 | 18–24 Jan | FastAPI + Jinja2 UI + security controls (+ Vietnam check if gate passed) | End-to-end demo with validation, limits, privacy controls |
 | 6 | 25–31 Jan | A/B/C/D evaluation, deployment, failure tests, smoke test after deploy | Deployed build, measured results, tested fallbacks |
 | 7 | 1–7 Feb | Improvements, README, architecture diagram, demo video, notes, tagged release | Release v1.0.0 |
@@ -220,7 +220,7 @@ Progression: 1 document parsing → 2 legal chunking (article/paragraph, parent 
 ## 13. Engineering quality
 - **Tests:** unit (predicates, exceptions, roles, date boundaries) · integration (parsing, filters, citation resolution, API errors) · end-to-end (description → confirm → assess → evidence → compare, plus manual mode) · regression (every fixed mistake) · failure (timeouts, quota, DB outage, malformed output, stale sources) · security (injection, oversized input, secrets, unsafe links, cross-user leakage).
 - **Logging:** structured, with request ID, route, duration, status, rule version, source version, provider status, safe error category; redacted.
-- **ADRs:** 001 deterministic rules for assessment · 002 PostgreSQL + pgvector · 003 hybrid retrieval and what the baseline showed · 004 source and rule versioning · 005 uncertainty and human review · 006 FastAPI + Jinja2 instead of Streamlit · 007 public demo without live LLM.
+- **ADRs:** 001 deterministic rules for assessment · 002 PostgreSQL + pgvector · 003 hybrid retrieval and what the baseline showed · 004 source and rule versioning · 005 uncertainty and human review · 006 FastAPI + Jinja2 instead of Streamlit · 007 public demo: manual path always on + capped AI extraction through a zero-retention provider.
 - **Repo checklist:** README (problem, users, supported checks, exclusions, example) · setup + Docker + placeholder `.env.example` · API docs with errors and fallbacks · architecture and data-flow diagrams · rules, source register, licences, schema · tests + CI status · evaluation method, held-out results, failures, cost · privacy and security notes · demo video, live link, release notes.
 
 ## 14. Edge cases (each becomes a named regression test)
@@ -236,8 +236,8 @@ Personal data never mentioned → ask · same company is provider and deployer �
 | Validation | Pydantic |
 | Rules | YAML (named operations) + Python + pytest |
 | Database | Neon Postgres: full-text search + pgvector |
-| Embeddings | Cloudflare Workers AI (benchmark quality, quota, latency first) |
-| LLM | Local/permitted use only; provider chosen in Week 1 after terms check |
+| Embeddings | Cloudflare Workers AI (zero data retention, not used for training; benchmark quality, quota, latency first) |
+| LLM | **Local Qwen3 via Ollama** (Apache 2.0, pinned tag) for development and the A/B/C/D evaluation; optional Groq free plan (Zero Data Retention, synthetic data only) as a second model; **public demo uses Cloudflare Workers AI** (zero data retention, capped, manual fallback) — never a free tier that trains on inputs or blocks EEA/UK users (see `docs/research/llm-provider-terms.md`) |
 | Eval | One of Ragas or DeepEval + human checks + deterministic tests |
 | Monitoring | Structured redacted logs; Langfuse optional later, with redaction |
 | CI/CD | GitHub Actions (two-speed) |
