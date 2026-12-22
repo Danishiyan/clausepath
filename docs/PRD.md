@@ -3,7 +3,7 @@
 **Trace AI rules from your product's facts to the exact legal provision.**  
 *Explainable AI Regulatory Assessment Platform*
 
-> **Status:** v0.4.2 (22 Dec 2026; v0.4.2 moves personal preparation notes out of the public PRD; v0.4.1 restores README plan and success criteria). Reviewed and approved to start Week 1 research. No code before this PRD is merged.
+> **Status:** v0.5 (22 Dec 2026; v0.5 adds related work and positioning, demand evidence, paper-assessment findings, downloadable checklist and risk screening; v0.4.2 moves personal preparation notes out of the public PRD). Reviewed and approved to start Week 1 research. No code before this PRD is merged.
 > **Owner:** Danishiyan · **Project:** 3 of 4 portfolio projects · **Build:** 21 Dec 2026 → 7 Feb 2027 · **Buffer / DONE:** by Sun 14 Feb 2027 · **Budget:** US$0
 > **Repo:** `clausepath`, created from `ml-project-template`, "Protect main" ruleset on day 1.
 >
@@ -12,9 +12,9 @@
 ---
 
 ## 1. Pitch
-A developer describes an AI product, **confirms the facts**, and receives a checklist of **selected AI and data-protection obligations**, with the **facts used, the rule that ran, the exact provision and the dates** behind each finding. When a key fact is missing, the tool **asks for it** instead of guessing.
+**Cross-jurisdiction AI and data-protection checks for developers launching AI products abroad, starting with Sri Lankan teams serving EU customers.** A developer describes an AI product, **confirms the facts**, and receives a checklist of **selected AI and data-protection obligations**, with the **facts used, the rule that ran, the exact provision and the dates** behind each finding. When a key fact is missing, the tool **asks for it** instead of guessing.
 
-**Design principle:** *"I used deterministic rules where answers must be consistent, retrieval where evidence is needed, and the LLM only where language understanding helps, and I measured how much each part adds."*
+**Design principle:** deterministic rules where answers must be consistent, retrieval where evidence is needed, and the LLM only where language understanding helps — and measure how much each part adds.
 
 ## 2. Problem and evidence
 | Pain | Evidence |
@@ -22,9 +22,20 @@ A developer describes an AI product, **confirms the facts**, and receives a chec
 | AI laws differ by country and keep changing | EU AI Act amended by the Digital Omnibus on AI (Reg. (EU) 2026/1744, in force 27 Jul 2026) · Vietnam AI Law No. 134/2025 (in force 1 Mar 2026) + Decree 142/2026 (in force 1 May 2026) · Sri Lanka PDPA: Sections 2 and 3 + Parts I and III from 1 Jan 2027 (Gazette 2498/16), other Parts later |
 | **Asia has no single AI Act** | ASEAN AI guide is voluntary; DEFA (signed 14 Nov 2026) is a treaty between governments, not duties for builders |
 | An official EU tool exists, but **EU-only** | The European Commission's AI Act Compliance Checker (beta) covers only the EU AI Act |
+| **The real cost is uncertainty** | Founders report that much of the cost comes from not knowing what compliance requires, and many organisations are unsure whether they are a provider or a deployer (sources: `docs/research/demand-evidence.md`) |
+| **Developers can't rely on chatbot answers for legal questions** | Software-engineering research (ICSE 2026) finds developers struggle with legal requirements and that legal information from LLMs can be wrong |
 | **What this project adds** | Cross-jurisdiction comparison (EU + Sri Lanka + an Asian AI law) · developer API · reproducible decisions (facts → rule → provision → finding) · version-aware evidence · honest uncertainty · change detection |
 
-**Validate demand (Week 1):** interview 3–5 developers or founders. Ask how they last checked launch rules, what was hardest, what evidence they need, and show a paper assessment. Record objections too.
+### Related work and positioning
+| Tool | What it does | How ClausePath differs |
+|---|---|---|
+| EU AI Act Compliance Checker (European Commission, beta) | Official questionnaire for the EU AI Act | EU only; ClausePath compares EU + Sri Lanka (+ Vietnam if gated in) for the same product |
+| Legalithm (MIT, open source) | Offline EU AI Act risk tier, obligations with article numbers, Article 50 disclosure text, dated records, CI check | Strong EU tool. ClausePath does **not** compete on EU classification: it adds a second jurisdiction, data-protection duties (controller/processor, cross-border transfer), commencement-aware dates and a published evaluation |
+| EU AI Act scanners (e.g. code scanners, evidence toolkits) | Scan code or models for EU AI Act technical requirements | Different layer (code/model); ClausePath assesses the product's facts against provisions |
+
+**Differentiators (what no listed tool does together):** (1) two laws on one product with separate clocks — EU AI Act + Sri Lanka PDPA; (2) the foreign-LLM-API check — processor duties + cross-border transfer; (3) honest states incl. `NOT_COVERED` with *pending commencement*; (4) a published A/B/C/D evaluation of how much retrieval and the LLM add.
+
+**Validate demand (Week 1–2):** interview 3–5 real developers or founders (Sri Lankan / Asian teams first). Ask how they last checked launch rules, what was hardest, what evidence they need, and show the paper assessment. Record objections too. The least-proven hypothesis — *developers need a comparison across countries* — must be tested directly. Hypotheses and evidence: `docs/research/demand-evidence.md`; paper assessment: `docs/research/paper-assessment.md`; sources: `docs/research/source-register.md`.
 
 ## 3. Users
 | Persona | Need |
@@ -48,18 +59,18 @@ A developer describes an AI product, **confirms the facts**, and receives a chec
 | ID | Feature | v1 decision |
 |---|---|---|
 | F1 | Plain text → structured profile | Keep. Supports **unknown** values, explicit "no", and **user confirmation**. A manual questionnaire gives the same profile without an LLM |
-| F2 | Applicability (+ risk category only where the framework defines one) | Keep. Deterministic rules; the LLM never decides |
+| F2 | Applicability (+ risk category only where the framework defines one) | Keep. Deterministic rules; the LLM never decides. Findings **per role** (one company can be provider and deployer, or controller). **Risk screening:** short questions for prohibited / high-risk signals return `REQUIRES_HUMAN_REVIEW`, never a risk tier |
 | F3 | Findings matrix | Keep. Each finding has role, reason, evidence, provision, rule ID and version |
 | F4 | Deadlines | Keep for reviewed provisions with verified dates. Publication, entry into force, application date and the user's launch date are stored separately |
 | F5 | Compare markets | Keep for supported jurisdictions; unsupported markets are flagged |
 | F6 | Ask a question (cited answer) | Keep a **narrow** question set. Answers only from retrieved evidence or abstains. Cannot change a rule result |
-| F7 | Outputs | Checklist + comparison first. One reviewed draft disclosure notice if time allows. No generic label generator |
+| F7 | Outputs | Checklist + comparison first, **downloadable as Markdown and JSON with official references and the assessment date**. One reviewed draft disclosure notice if time allows. No generic label generator |
 | F8 | Dates stamp | Assessment date and source version shown separately |
 | F9 | Law-change watch | **Stretch:** change detection + readable diff only. No auto-PR, no LLM rule edits |
 | F10 | Disclaimer + coverage | Shown in UI and API, with uncertainty and refusals |
 
 ### Not in v1
-Legal advice · user accounts · fine-tuning · mobile app · React · Kubernetes · full sector laws (e.g. all of GDPR) · MCP server · AWS Bedrock · LiteLLM · Groq · multi-provider routing · autonomous agents · automated rule writing · more than one of Ragas/DeepEval. **No new technology or feature until the paper assessment and interviews are done.**
+Legal advice · user accounts · fine-tuning · mobile app · React · Kubernetes · full sector laws (e.g. all of GDPR) · MCP server · AWS Bedrock · LiteLLM · Groq · multi-provider routing · autonomous agents · automated rule writing · more than one of Ragas/DeepEval · implementation-effort or cost estimates (can't be made accurate). **No new technology or feature until the paper assessment and interviews are done.**
 
 ## 5. Result states
 | State | Meaning | Behaviour |
@@ -215,6 +226,8 @@ Progression: 1 document parsing → 2 legal chunking (article/paragraph, parent 
 ## 14. Edge cases (each becomes a named regression test)
 Personal data never mentioned → ask · same company is provider and deployer → evaluate both roles · duty scheduled for later → day before/on/after tests · conflicting rules → human review · translation changes an exception → bilingual review flag · several products in one description → split or ask · source changes after embedding → re-index · unsupported country → `NOT_COVERED` · cached answer after rule update → invalidate · invented article number → reject · real article, wrong actor → duty-holder check · user corrects a fact → recompute everything · retrieval finds nothing → abstain · provider offline during a demo → manual path.
 
+**Added from the paper assessment (22 Dec):** processing in Sri Lanka but all users abroad → PDPA still applies (s.2(1)(a)) · provision exists but has no commencement date (PDPA Part II, Part VII) → `NOT_COVERED` + *pending commencement*, never `DOES_NOT_APPLY` · assessment date before the operation date (22 Dec vs 1 Jan 2027) → applies from a future date · chatbot sends personal data to a foreign LLM API → processor arrangement + cross-border transfer review · user says the AI is "obvious" (Art. 50(1) exception) → show guidance, `REQUIRES_HUMAN_REVIEW` · disclosure already shown → duty applies and is met (not "does not apply") · LLM chatbot generating text → Art. 50(2) marking stated as `NOT_COVERED` in v1 · EU customers' personal data → GDPR stated as `NOT_COVERED`.
+
 ## 15. Stack (v1)
 | Layer | Choice |
 |---|---|
@@ -231,7 +244,7 @@ Personal data never mentioned → ask · same company is provider and deployer �
 | Container + hosting | Docker on Render (one service) |
 | Retrieval framework | None at first; LlamaIndex only if justified (ADR) |
 
-## 16. README top section (planned on day 1, rule 13)
+## 16. README top section (planned on day 1)
 1. **ClausePath**: one-line pitch + tagline
 2. Live demo link (manual path) + 90-second demo video (full AI workflow) + cold-start note
 3. One GIF: description → confirm facts → finding → click citation → provision
