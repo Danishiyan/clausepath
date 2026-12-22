@@ -77,6 +77,7 @@ class Finding(BaseModel):
     missing_facts: tuple[str, ...] = ()
     applies_from: date | None = None
     pending_commencement: bool = False
+    in_operation: bool | None = None
 
     @model_validator(mode="after")
     def state_matches_details(self) -> "Finding":
@@ -89,4 +90,6 @@ class Finding(BaseModel):
             self.state is not ResultState.NOT_COVERED or self.applies_from is not None
         ):
             raise ValueError("pending commencement means NOT_COVERED with no start date")
+        if self.in_operation is not None and self.applies_from is None:
+            raise ValueError("in_operation needs an applies_from date")
         return self

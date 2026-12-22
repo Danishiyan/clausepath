@@ -22,6 +22,7 @@ RUN useradd --create-home --uid 1000 appuser \
 
 COPY --chown=appuser:appuser configs/ configs/
 COPY --chown=appuser:appuser src/ src/
+COPY --chown=appuser:appuser rules/ rules/
 RUN mkdir -p models
 USER appuser
 

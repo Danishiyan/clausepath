@@ -1,6 +1,7 @@
 # EU AI Act rules. Every rule is data: named lists of fact IDs, never code.
-# Order of checks (src/rules/engine.py): requires -> scope_any -> exceptions
-# -> review_exceptions -> missing facts -> APPLIES.
+# Check order (src/rules/engine.py): requires -> scope_any -> exceptions
+# -> missing basic facts -> review_exceptions -> missing exception facts -> result.
+# `&name` defines a YAML anchor and `*name` reuses it, so shared conditions are written once.
 version: "1"
 jurisdiction: EU
 rules:
@@ -11,12 +12,25 @@ rules:
     source_id: eu-aia
     role: provider
     applies_from: 2026-08-02
-    requires: [is_ai_system, offered_under_own_name, interacts_directly_with_people]
-    scope_any: [placed_on_eu_market, output_used_in_eu]
-    exceptions: [authorised_for_criminal_law]
+    requires: &art50_1_requires [is_ai_system, offered_under_own_name, interacts_directly_with_people]
+    scope_any: &provider_scope [placed_on_eu_market, output_used_in_eu]
+    exceptions: &art50_1_exceptions [authorised_for_criminal_law]
     # "Obvious to a reasonably well-informed person" is a judgement, so a "yes"
     # goes to human review instead of being accepted as DOES_NOT_APPLY.
-    review_exceptions: [ai_obvious_to_user]
+    review_exceptions: &art50_1_review [ai_obvious_to_user]
+
+  # Art. 50(5) sets HOW and WHEN the Art. 50(1) notice is given, so it has the same conditions.
+  - id: eu.art50_5.notice_manner
+    version: "1"
+    title: Give the notice clearly, by the first interaction, in an accessible way
+    provision: AI Act Art. 50(5)
+    source_id: eu-aia
+    role: provider
+    applies_from: 2026-08-02
+    requires: *art50_1_requires
+    scope_any: *provider_scope
+    exceptions: *art50_1_exceptions
+    review_exceptions: *art50_1_review
 
   - id: eu.art4.ai_literacy.provider
     version: "1"
@@ -26,7 +40,7 @@ rules:
     role: provider
     applies_from: 2025-02-02
     requires: [is_ai_system, offered_under_own_name, staff_operate_system]
-    scope_any: [placed_on_eu_market, output_used_in_eu]
+    scope_any: *provider_scope
 
   - id: eu.art4.ai_literacy.deployer
     version: "1"
@@ -37,3 +51,44 @@ rules:
     applies_from: 2025-02-02
     requires: [is_ai_system, used_under_own_authority, staff_operate_system]
     scope_any: [established_in_eu, output_used_in_eu]
+
+  # --- Coverage flags: honest gaps, never a legal conclusion -------------------
+  - id: eu.art50_2.output_marking
+    version: "1"
+    kind: flag
+    flag_state: NOT_COVERED
+    title: Mark AI-generated output in a machine-readable way
+    provision: AI Act Art. 50(2)
+    source_id: eu-aia
+    role: provider
+    applies_from: 2026-08-02
+    requires: [is_ai_system, generates_synthetic_content]
+    note: >-
+      Your system generates content, so Art. 50(2) marking may apply. ClausePath v1
+      does not assess Art. 50(2) or its exceptions.
+
+  - id: eu.art50_3.emotion_biometric_notice
+    version: "1"
+    kind: flag
+    flag_state: NOT_COVERED
+    title: Inform people exposed to emotion recognition or biometric categorisation
+    provision: AI Act Art. 50(3)
+    source_id: eu-aia
+    role: deployer
+    applies_from: 2026-08-02
+    requires: [is_ai_system, emotion_or_biometric_categorisation]
+    note: >-
+      Your system recognises emotions or sorts people by biometric data. ClausePath v1
+      does not assess Art. 50(3); some of these uses are also restricted by Art. 5.
+
+  - id: eu.risk.screening
+    version: "1"
+    kind: flag
+    flag_state: REQUIRES_HUMAN_REVIEW
+    title: Check for prohibited or high-risk use
+    provision: AI Act Art. 5, Art. 6 and Annex III
+    source_id: eu-aia
+    requires: [is_ai_system, risk_signal]
+    note: >-
+      The system may be used in a sensitive area. ClausePath does not classify risk;
+      a person should check Art. 5 and Annex III.

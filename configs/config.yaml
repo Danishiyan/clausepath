@@ -1,6 +1,6 @@
 # Project settings. Paths are relative to the project root.
 project:
-  name: "<project-name>"
+  name: "clausepath"
   version: "0.1.0"
 
 paths:
