@@ -32,7 +32,9 @@ def test_example_result_shows_findings_tasks_and_sources():
     assert "Tell people they are interacting with an AI system" in page
     assert "Needs a human review" in page
     assert "Draw a data-flow map" in page
-    assert "https://documents.gov.lk/view/acts/2022/3/09-2022_E.pdf" in page
+    assert (
+        "https://www.dpa.gov.lk/acts/Data%20Protection%20Act%20SL%20-%20English%20(2).pdf" in page
+    )
     assert "not legal advice" in page
 
 
