@@ -79,6 +79,14 @@ def test_text_is_clean(chunks):
         )
 
 
+def test_words_are_not_broken_by_the_pdf_layout(chunks):
+    text = chunks["lk-pdpa-amd-2025:s10"]["text"]
+    assert "“Cross-border data flow 26. (1) A controller or processor may engage" in text
+    for chunk in chunks.values():
+        assert not re.search(r"\w(?:fi|fl) [a-z]|\b(?:fi|fl) [a-z]", chunk["text"]), chunk["id"]
+        assert "purchased at" not in chunk["text"], chunk["id"]  # printer's imprint
+
+
 def test_every_pdpa_section_is_present_in_order(chunks):
     numbers = [int(c["number"]) for c in chunks.values() if c["source_id"] == "lk-pdpa"]
     assert numbers == list(range(1, 58))
