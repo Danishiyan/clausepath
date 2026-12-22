@@ -101,6 +101,7 @@ class Finding(BaseModel):
     pending_commencement: bool = False
     in_operation: bool | None = None
     tasks: tuple[Task, ...] = ()
+    evidence: tuple[str, ...] = ()  # corpus passage IDs, most direct first
 
     @model_validator(mode="after")
     def state_matches_details(self) -> "Finding":

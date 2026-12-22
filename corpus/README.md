@@ -20,6 +20,7 @@ python scripts/build_corpus.py --check   # fail if corpus/ is out of date
 **The EU PDF needs one manual step.** EUR-Lex answers scripts with a browser check instead
 of the file. Open the [EUR-Lex PDF](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng/pdf)
 in a browser and save it as `.cache/corpus/eu-aia.pdf` before running the script.
+The browser names the download `eli_reg_2024_1689_2026-07-27_EN_TXT.pdf`, so rename it.
 The two Sri Lankan PDFs download automatically.
 
 1. Each PDF is kept in `.cache/corpus/` (not committed). Anything that is not a PDF is rejected.

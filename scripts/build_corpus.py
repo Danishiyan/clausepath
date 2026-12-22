@@ -150,8 +150,12 @@ def clean_lines(text: str) -> list[str]:
     return lines
 
 
+# A compound word split at a line end: "high- risk" -> "high-risk", but keep "micro- and".
+HYPHEN_BREAK = re.compile(r"(?<=\w)- (?=[a-z])(?!(?:and|or)\b)")
+
+
 def join_paragraph(lines: list[str]) -> str:
-    return re.sub(r"\s+", " ", " ".join(lines)).strip()
+    return HYPHEN_BREAK.sub("-", re.sub(r"\s+", " ", " ".join(lines)).strip())
 
 
 # --- EU AI Act: articles and paragraphs --------------------------------------------
@@ -251,6 +255,16 @@ LK_RUNNING = re.compile(
 SCHEDULE_REF = re.compile(r"^\[?\(?Sections? [\d ()a-z,and]+\)?\]?$")
 
 
+INNER_NOTE_SIZE = (7.5, 8.5)  # margin notes are 8 pt, body text is 10 pt
+# The 2025 PDF puts a gap after the joined letters fi and fl: "speci\ufb01 ed".
+LIGATURE_GAP = re.compile(r"([\ufb01\ufb02]) (?=[a-z])")
+
+
+def font_size(word: dict) -> float:
+    """The largest letter in the word, so small capitals ("1A") don't look like a note."""
+    return max(char["size"] for char in word["chars"])
+
+
 def lk_pages(
     path: Path, right_x0: float = 392, left_x1: float = 208
 ) -> list[tuple[int, list[tuple[float, str]], list[tuple[float, str]]]]:
@@ -263,17 +277,41 @@ def lk_pages(
     pages = []
     with pdfplumber.open(path) as pdf:
         for i, page in enumerate(pdf.pages):
-            words = [w for w in page.extract_words(keep_blank_chars=False) if w["top"] > 60]
+            found = page.extract_words(expand_ligatures=False, return_chars=True)
+            # Below 6 pt is the printer's imprint, never legal text.
+            words = [w for w in found if w["top"] > 60 and font_size(w) > 6]
             if not words:
                 pages.append((i + 1, [], []))
                 continue
             notes_right = i % 2 == 1
-            body_words, note_words = [], []
+            body_words, note_words, inner_words = [], [], []
             for w in words:
                 is_note = w["x0"] > right_x0 if notes_right else w["x1"] < left_x1
-                (note_words if is_note else body_words).append(w)
-            pages.append((i + 1, to_lines(body_words), to_lines(note_words)))
+                if is_note:
+                    note_words.append(w)
+                elif INNER_NOTE_SIZE[0] < font_size(w) < INNER_NOTE_SIZE[1]:
+                    inner_words.append(w)
+                else:
+                    body_words.append(w)
+            body = attach_inner_notes(to_lines(body_words), to_lines(inner_words))
+            pages.append((i + 1, body, to_lines(note_words)))
     return pages
+
+
+def attach_inner_notes(
+    body: list[tuple[float, str]], inner: list[tuple[float, str]]
+) -> list[tuple[float, str]]:
+    """Put a quoted section's own margin note before its first line, not in mid-sentence.
+
+    An amending Act quotes whole new sections, and prints their margin notes inside the
+    body column in the small note font. Small print next to no body line is dropped.
+    """
+    for top, note in note_blocks(inner):
+        for i, (line_top, line) in enumerate(body):
+            if abs(line_top - top) < 5:
+                body[i] = (line_top, f"{note} {line}")
+                break
+    return body
 
 
 def to_lines(words: list[dict]) -> list[tuple[float, str]]:
@@ -286,7 +324,8 @@ def to_lines(words: list[dict]) -> list[tuple[float, str]]:
     lines = []
     for row in rows:
         text = " ".join(w["text"] for w in sorted(row, key=lambda w: w["x0"]))
-        text = text.replace("\u00ad", "")
+        text = LIGATURE_GAP.sub(r"\1", text.replace("\u00ad", ""))
+        text = text.replace("\ufb01", "fi").replace("\ufb02", "fl")
         lines.append((row[0]["top"], text))
     return lines
 

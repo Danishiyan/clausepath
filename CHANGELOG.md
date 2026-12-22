@@ -6,6 +6,7 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 ### Added
+- The exact law under every finding: `evidence` and `passages` in `POST /v1/assess`, and "Show the law" on the web result page, with links to the page in the official PDF. Start-up fails if a rule cites a missing passage or an amended section without its amendment.
 - Rules engine with five result states, per-role findings and timing (in operation / pending commencement).
 - Fact catalogue (questionnaire), source register and first EU AI Act and Sri Lanka PDPA rules.
 - `GET /v1/facts` and `POST /v1/assess` (confirmed answers only).
@@ -16,5 +17,7 @@ All notable changes are recorded here. The format follows
 - Project skeleton: config, logging, API with /health, /ready and /version, tests, CI, Docker.
 
 ### Fixed
+- PDPA s.26 rule (version 2) now follows the section as replaced by Act No. 22 of 2025.
+- Corpus text: words split by the PDF layout, margin notes inside sentences and the printer's imprint.
 - PDPA source URL now points to the Data Protection Authority copy (the old link returns 404).
 - Docker image now includes `rules/`; project name in config.

@@ -4,6 +4,7 @@ Answers travel in the page link (GET), so a result can be shared or bookmarked a
 nothing is stored. There are no text boxes, so no personal data can be entered.
 """
 
+import re
 from collections import OrderedDict
 from pathlib import Path
 from urllib.parse import urlencode
@@ -12,6 +13,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
+from src.corpus import Passage
 from src.rules.models import Answer, Finding, ResultState
 from src.service import knowledge, run_assessment
 
@@ -30,6 +32,13 @@ STATE_LABELS = {
 # Most important first: what the user must act on, then open questions, then the rest.
 STATE_ORDER = list(STATE_LABELS)
 STAGES = ["design", "build", "deploy", "monitor"]
+LAW_NAMES = {
+    "eu-aia": "EU AI Act",
+    "lk-pdpa": "PDPA",
+    "lk-pdpa-amd-2025": "PDPA Amendment Act (No. 22 of 2025)",
+}
+# A numbered item that follows ":", ";", a dash or a full stop starts a new line on screen.
+LIST_ITEM = re.compile(r"(?:(?<=[:;.\u2013\u2014-])|(?<=; or)|(?<=; and)) (?=\(\w{1,4}\) )")
 
 # Persona #1 from the paper assessment: a Colombo support chatbot for customers in the EU
 # that sends chat text to a foreign LLM API. Every question answered.
@@ -75,7 +84,7 @@ def render(request: Request, name: str, status: int = 200, **context) -> HTMLRes
 
 def read_answers(request: Request) -> tuple[dict[str, Answer], list[str]]:
     """Answers for known questions from the link. Unrelated parameters are ignored."""
-    catalogue = knowledge()[0]
+    catalogue = knowledge().catalogue
     answers, bad = {}, []
     for fact_id in catalogue.ids:
         value = request.query_params.get(fact_id)
@@ -90,7 +99,7 @@ def read_answers(request: Request) -> tuple[dict[str, Answer], list[str]]:
 
 def question_groups(answers: dict[str, Answer]) -> list[dict]:
     """Questions grouped by law, in catalogue order, with the current answer."""
-    catalogue = knowledge()[0]
+    catalogue = knowledge().catalogue
     groups = []
     for code, label in JURISDICTIONS.items():
         facts = [f for f in catalogue.facts if code in f.jurisdictions]
@@ -105,9 +114,21 @@ def question_groups(answers: dict[str, Answer]) -> list[dict]:
     return groups
 
 
+def passage_view(passage: Passage) -> dict:
+    """A passage laid out for reading. Only line breaks are added; the words stay the same."""
+    return {
+        "label": f"{LAW_NAMES[passage.source_id]} {passage.ref}",
+        "title": passage.title,
+        "text": LIST_ITEM.sub("\n", passage.text),
+        "page": passage.page,
+        "url": passage.url,
+        "amended": bool(passage.amended_by),
+    }
+
+
 def finding_cards(findings: list[Finding], answers: dict[str, Answer]) -> list[dict]:
     """Findings grouped by law, most important first, with plain-language details."""
-    catalogue, sources, rulesets = knowledge()
+    catalogue, sources, rulesets, corpus = knowledge()
     titles = {r.id: r.title for rs in rulesets for r in rs.rules}
     urls = {s.id: s.url for s in sources.sources}
     questions = {f.id: f.question for f in catalogue.facts}
@@ -139,6 +160,7 @@ def finding_cards(findings: list[Finding], answers: dict[str, Answer]) -> list[d
                     "source_url": urls.get(f.source_id),
                     "timing": timing,
                     "missing": [(m, questions.get(m, m)) for m in f.missing_facts],
+                    "law": [passage_view(corpus[i]) for i in f.evidence],
                     "tasks": [(s, texts) for s, texts in tasks.items() if texts],
                 }
             )
@@ -202,5 +224,5 @@ def check_page(request: Request) -> HTMLResponse:
         law_link=f"/check?{query}&confirm=yes",
         compare_link=f"/check?{query}&confirm=yes&view=compare",
         answered=len(answers),
-        total=len(knowledge()[0].facts),
+        total=len(knowledge().catalogue.facts),
     )

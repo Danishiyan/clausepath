@@ -5,7 +5,7 @@
 
 **Cross-jurisdiction AI and data-protection checks for developers launching AI products abroad, starting with Sri Lankan teams serving EU customers.**
 
-Describe your AI product once. ClausePath checks it against the **EU AI Act** and **Sri Lanka's Personal Data Protection Act (PDPA)** and returns findings you can verify: each one names the rule, the role it applies to, the provision, the official source and the date it applies from. When the facts are not enough, it says so and asks for the missing ones instead of guessing.
+Describe your AI product once. ClausePath checks it against the **EU AI Act** and **Sri Lanka's Personal Data Protection Act (PDPA)** and returns findings you can verify: each one names the rule, the role it applies to, the provision, the exact text of the law, the official source and the date it applies from. When the facts are not enough, it says so and asks for the missing ones instead of guessing.
 
 > **Status:** in development, and **live at [clausepath.onrender.com](https://clausepath.onrender.com/)**: answer the questions in your browser (or [see an example result](https://clausepath.onrender.com/check?is_ai_system=yes&offered_under_own_name=yes&used_under_own_authority=yes&established_in_eu=no&placed_on_eu_market=yes&output_used_in_eu=yes&interacts_directly_with_people=yes&ai_obvious_to_user=no&authorised_for_criminal_law=no&generates_synthetic_content=yes&emotion_or_biometric_categorisation=no&risk_signal=no&staff_operate_system=yes&processes_personal_data=yes&processing_in_sri_lanka=yes&domiciled_in_sri_lanka=yes&incorporated_in_sri_lanka=yes&offers_to_people_in_sri_lanka=no&monitors_people_in_sri_lanka=no&decides_purpose_and_means=yes&uses_processors=yes&data_leaves_sri_lanka=yes&confirm=yes)), or call the API documented at [/docs](https://clausepath.onrender.com/docs). See the [PRD](docs/PRD.md) for the full plan.
 >
@@ -49,6 +49,7 @@ flowchart LR
     Q[Questionnaire<br/>rules/facts.yaml] --> P[Confirmed profile<br/>yes / no / unknown]
     P --> E[Deterministic rules engine<br/>rules/eu.yaml · rules/lk.yaml]
     S[Source register<br/>rules/sources.yaml] --> E
+    C[Legal-text corpus<br/>corpus/ · 716 passages] -->|shown as evidence,<br/>never decides| F
     E --> F[Findings<br/>state · role · provision · source · dates · tasks]
     F --> A[REST API /v1/assess]
     F --> W[Web form / and /check]
@@ -58,6 +59,7 @@ flowchart LR
 - **Fixed evaluation order:** a confirmed "no" → a clear exception → missing basic facts → a judgement exception (human review) → result. The same profile always gives the same findings.
 - **Checked at load time:** every fact a rule uses must exist in the questionnaire, every rule must cite an official **law** in the source register (guidance can explain a result but never decide it), and every question must be used by at least one rule.
 - **From finding to work items:** when a duty applies or needs review, the finding lists engineering tasks by lifecycle stage (design → build → deploy → monitor), stored in the same rule file. Tasks are practical guidance; they never change a result.
+- **The law behind every finding:** each rule names the passages it relies on, and the finding shows their exact text with a link to the page in the official PDF. The service refuses to start if a rule cites a missing passage, or an amended section without the text that amended it. How the texts are built and their reuse terms: [corpus/README.md](corpus/README.md).
 - **No LLM decides anything.** An optional LLM will later turn a plain-language description into proposed answers, which the user confirms before assessment.
 
 ## Example
@@ -88,9 +90,25 @@ Each `APPLIES` or `REQUIRES_HUMAN_REVIEW` finding also carries its tasks. For PD
 ```json
 "tasks": [
   {"stage": "design", "text": "Draw a data-flow map showing which personal data fields leave Sri Lanka and to which country."},
+  {"stage": "design", "text": "Write down which s.26 route you rely on (the Authority's instruments under s.26(2), or a named exception in s.26(3)) and why."},
   {"stage": "build",  "text": "Remove or mask personal data (names, phone numbers, ID numbers) before sending prompts to a foreign API where the feature allows it."},
   {"stage": "deploy", "text": "Record each provider's processing region and terms, and give them to the person reviewing s.26."}
 ]
+```
+
+Findings also list their `evidence` (passage IDs), and the response sends each passage once under `passages`. Shortened here:
+
+```json
+"evidence": ["lk-pdpa-amd-2025:s10", "lk-pdpa:s2"]
+
+"passages": {
+  "lk-pdpa-amd-2025:s10": {
+    "ref": "s.10",
+    "title": "Replacement of section 26 of the principal enactment",
+    "text": "Section 26 of the principal enactment is hereby repealed and the following section is substituted therefor …",
+    "page": 9
+  }
+}
 ```
 
 ## API
@@ -123,14 +141,15 @@ docker run -p 8000:8000 clausepath
 
 ## Quality
 
-- Tests for every result state, tasks shown only when a duty is on the user, both roles of one company, timing, every rule file and the source register; CI runs lint, tests and a Docker smoke test on every pull request.
+- Tests for every result state, tasks shown only when a duty is on the user, both roles of one company, timing, every rule file, the source register and the law text behind each rule; CI runs lint, tests and a Docker smoke test on every pull request.
 - `main` is protected: changes go through pull requests with passing checks.
 
 ## Limitations
 
 - Covers selected provisions only (see the table above). No risk classification, no GDPR assessment.
 - "Obvious that it is an AI" (Art. 50(1)) is a judgement, so a "yes" goes to human review.
-- PDPA s.26 transfer conditions are not modelled yet.
+- PDPA s.26: the current text is shown, but which transfer route fits is left to a person.
+- The corpus holds articles and sections only, not the AI Act's recitals and annexes or the PDPA's schedules. PDPA sections keep their 2022 wording and are shown with the 2025 text that amended them.
 - Not legal advice.
 
 ## Documentation

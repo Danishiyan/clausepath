@@ -50,7 +50,7 @@ def test_assess_returns_cited_findings():
     assert art50["state"] == "APPLIES"
     assert art50["provision"] == "AI Act Art. 50(1)"
     assert art50["in_operation"] is True
-    assert body["versions"]["rules"] == {"EU": "1", "LK": "1"}
+    assert body["versions"]["rules"] == {"EU": "2", "LK": "2"}
     assert "not legal advice" in body["disclaimer"]
 
 
