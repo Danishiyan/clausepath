@@ -1,47 +1,126 @@
-# <Project name>
+# ClausePath
 
-<One-line pitch: what it does, for whom.>
+**Cross-jurisdiction AI and data-protection checks for developers launching AI products abroad, starting with Sri Lankan teams serving EU customers.**
 
-**Live demo:** <link> · **API docs:** <link>/docs
-<!-- Free hosting? Add: "First load can take ~1 minute while the server wakes up." -->
+Describe your AI product once. ClausePath checks it against the **EU AI Act** and **Sri Lanka's Personal Data Protection Act (PDPA)** and returns findings you can verify: each one names the rule, the role it applies to, the provision, the official source and the date it applies from. When the facts are not enough, it says so and asks for the missing ones instead of guessing.
 
-<!-- Demo GIF or screenshot here -->
+> **Status:** in development. The rules engine and the assessment API work and are tested. Live demo: coming early January 2027. See the [PRD](docs/PRD.md) for the full plan.
+>
+> ClausePath gives structured information, not legal advice.
 
-## Results
-| What | Result |
+## Why
+
+A small team in Colombo that builds an LLM chatbot for customers in Germany falls under two laws at once: the EU AI Act, because the chatbot's output is used in the EU, and Sri Lanka's PDPA, because the data is processed in Sri Lanka and sent to a foreign LLM API. Existing tools check the EU AI Act on its own. General-purpose chatbots answer legal questions fluently but without reliable citations. ClausePath is built for the overlap and is honest about what it does not cover.
+
+## Five honest answers
+
+Every rule returns exactly one of these. A missing answer is treated as **unknown**, never as **no**.
+
+| State | Meaning |
 |---|---|
-| <headline metric> | <number vs baseline> |
-| <second result> | |
-| <honest limit> | |
+| `APPLIES` | All conditions are met |
+| `DOES_NOT_APPLY` | A confirmed fact rules it out (the failed condition is named) |
+| `INSUFFICIENT_INFORMATION` | A required fact is unknown: the missing questions are listed |
+| `REQUIRES_HUMAN_REVIEW` | A judgement or an unresolved point a person must check |
+| `NOT_COVERED` | Outside what ClausePath assesses: no claim is made about the law |
+
+Each finding also says whether the provision is **in operation** on the assessment date, or is **pending commencement** (part of the law but with no start date yet).
+
+## What it checks today
+
+| Jurisdiction | Provision | Result types |
+|---|---|---|
+| EU AI Act | Art. 50(1) tell people they are interacting with an AI · Art. 50(5) how and when · Art. 4 AI literacy (provider and deployer) | Full assessment |
+| EU AI Act | Art. 50(2) output marking · Art. 50(3) emotion recognition | `NOT_COVERED` flag when relevant |
+| EU AI Act | Art. 5 / Annex III risk signals | `REQUIRES_HUMAN_REVIEW`, never a risk tier |
+| Sri Lanka PDPA | s.2 scope · Part I processing obligations · Part III controller and processor duties (from 1 Jan 2027) | Full assessment |
+| Sri Lanka PDPA | s.26 personal data sent abroad (for example to a foreign LLM API) | `REQUIRES_HUMAN_REVIEW` |
+| Sri Lanka PDPA | Part II rights · Part VII penalties | `NOT_COVERED`, pending commencement |
 
 ## How it works
-<!-- Architecture diagram (Mermaid or image) + 3–5 lines on the data flow. -->
 
-## What I learned
-- 
-- 
+```mermaid
+flowchart LR
+    Q[Questionnaire<br/>rules/facts.yaml] --> P[Confirmed profile<br/>yes / no / unknown]
+    P --> E[Deterministic rules engine<br/>rules/eu.yaml · rules/lk.yaml]
+    S[Source register<br/>rules/sources.yaml] --> E
+    E --> F[Findings<br/>state · role · provision · source · dates]
+    F --> A[REST API /v1/assess]
+```
+
+- **Rules are data, not code.** Each rule is a list of fact IDs in YAML (`requires`, `scope_any`, `exceptions`, `review_exceptions`), loaded with `yaml.safe_load`. Nothing in a rule file is executed.
+- **Fixed evaluation order:** a confirmed "no" → a clear exception → missing basic facts → a judgement exception (human review) → result. The same profile always gives the same findings.
+- **Checked at load time:** every fact a rule uses must exist in the questionnaire, every rule must cite an official **law** in the source register (guidance can explain a result but never decide it), and every question must be used by at least one rule.
+- **No LLM decides anything.** An optional LLM will later turn a plain-language description into proposed answers, which the user confirms before assessment.
+
+## Example
+
+```bash
+curl -X POST http://localhost:8000/v1/assess \
+  -H 'Content-Type: application/json' \
+  -d '{"facts": {"is_ai_system": "yes", "offered_under_own_name": "yes",
+                 "placed_on_eu_market": "yes", "interacts_directly_with_people": "yes",
+                 "authorised_for_criminal_law": "no",
+                 "processes_personal_data": "yes", "decides_purpose_and_means": "yes",
+                 "domiciled_in_sri_lanka": "yes", "uses_processors": "yes",
+                 "data_leaves_sri_lanka": "yes"},
+       "confirmed": true, "assessment_date": "2026-12-22"}'
+```
+
+Result (summarised):
+
+| Rule | State | In operation on 22 Dec 2026 |
+|---|---|---|
+| AI Act Art. 50(1) | `INSUFFICIENT_INFORMATION`: asks whether it is obvious the user is dealing with an AI | yes |
+| PDPA Part I | `APPLIES` | no, from 1 Jan 2027 |
+| PDPA s.26 | `REQUIRES_HUMAN_REVIEW` | no, from 1 Jan 2027 |
+| PDPA Part II | `NOT_COVERED` | pending commencement |
+
+## API
+
+| Route | Purpose |
+|---|---|
+| `GET /v1/facts` | The questionnaire |
+| `POST /v1/assess` | Assess **confirmed** answers (unconfirmed answers and unknown questions are refused with 422) |
+| `GET /health` · `GET /ready` · `GET /version` | Liveness, readiness (rules loaded and consistent), version |
+
+Interactive docs at `/docs` when the server is running.
 
 ## Run it locally
+
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-pre-commit install
-python -m pytest
-uvicorn src.api:app --reload
+python -m pytest                 # tests
+uvicorn src.api:app --reload     # http://localhost:8000/docs
 ```
 
-## Project structure
-```
-configs/   settings (YAML)
-data/      downloaded data (not in Git)
-docs/      PRD, rollback, model card, experiments
-models/    trained models (not in Git)
-src/       code
-tests/     pytest tests
+With Docker:
+
+```bash
+docker build -t clausepath .
+docker run -p 8000:8000 clausepath
 ```
 
-## Limitations and next steps
-- 
+## Quality
+
+- Tests for every result state, both roles of one company, timing, every rule file and the source register; CI runs lint, tests and a Docker smoke test on every pull request.
+- `main` is protected: changes go through pull requests with passing checks.
+
+## Limitations
+
+- Covers selected provisions only (see the table above). No risk classification, no GDPR assessment.
+- "Obvious that it is an AI" (Art. 50(1)) is a judgement, so a "yes" goes to human review.
+- PDPA s.26 transfer conditions are not modelled yet.
+- Not legal advice.
+
+## Documentation
+
+- [Product requirements](docs/PRD.md)
+- [Paper assessment of the main scenario](docs/research/paper-assessment.md)
+- [Provision wording check](docs/research/wording-verification.md)
+- [Source register](docs/research/source-register.md)
 
 ## Licence
-MIT
+
+See [LICENSE](LICENSE).

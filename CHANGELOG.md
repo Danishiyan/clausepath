@@ -6,4 +6,10 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 ### Added
+- Rules engine with five result states, per-role findings and timing (in operation / pending commencement).
+- Fact catalogue (questionnaire), source register and first EU AI Act and Sri Lanka PDPA rules.
+- `GET /v1/facts` and `POST /v1/assess` (confirmed answers only).
 - Project skeleton: config, logging, API with /health, /ready and /version, tests, CI, Docker.
+
+### Fixed
+- Docker image now includes `rules/`; project name in config.
