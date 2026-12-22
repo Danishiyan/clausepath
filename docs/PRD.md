@@ -3,8 +3,8 @@
 **Trace AI rules from your product's facts to the exact legal provision.**  
 *Explainable AI Regulatory Assessment Platform*
 
-> **Status:** v0.4.2 (22 Dec 2026; v0.4.2 moves personal preparation notes out of the public PRD; v0.4.1 restores the Beats Dengue table, skills-map gaps, README plan and interview story required by the Playbook). Reviewed and approved to start Week 1 research. No code before this PRD is merged.
-> **Owner:** Danishiyan · **Project:** 3 of 4 CV projects · **Build:** 21 Dec 2026 → 7 Feb 2027 · **Buffer / DONE:** by Sun 14 Feb 2027 · **Budget:** US$0
+> **Status:** v0.4.2 (22 Dec 2026; v0.4.2 moves personal preparation notes out of the public PRD; v0.4.1 restores README plan and success criteria). Reviewed and approved to start Week 1 research. No code before this PRD is merged.
+> **Owner:** Danishiyan · **Project:** 3 of 4 portfolio projects · **Build:** 21 Dec 2026 → 7 Feb 2027 · **Buffer / DONE:** by Sun 14 Feb 2027 · **Budget:** US$0
 > **Repo:** `clausepath`, created from `ml-project-template`, "Protect main" ruleset on day 1.
 >
 > **History:** v0.1 first draft · v0.2 EU Omnibus, DEFA watch, Sri Lankan persona · v0.3 self-review (10 fixes) · **v0.4 external design review accepted:** 2 core jurisdictions + gated 3rd (Vietnam) · 5 result states · fact confirmation · manual path without LLM · A/B/C/D experiment · FastAPI + Jinja2 single service (Streamlit dropped) · public demo without live LLM · diff-only law watch · hand-built retrieval first · deferred tools.
@@ -14,7 +14,7 @@
 ## 1. Pitch
 A developer describes an AI product, **confirms the facts**, and receives a checklist of **selected AI and data-protection obligations**, with the **facts used, the rule that ran, the exact provision and the dates** behind each finding. When a key fact is missing, the tool **asks for it** instead of guessing.
 
-**Interview line:** *"I used deterministic rules where answers must be consistent, retrieval where evidence is needed, and the LLM only where language understanding helps, and I measured how much each part adds."*
+**Design principle:** *"I used deterministic rules where answers must be consistent, retrieval where evidence is needed, and the LLM only where language understanding helps, and I measured how much each part adds."*
 
 ## 2. Problem and evidence
 | Pain | Evidence |
@@ -126,7 +126,7 @@ Example response for one check includes: `jurisdiction`, `check`, `status`, `mis
 | **GitHub** | Reproducible code, rules, source register, evaluation results |
 
 - Gemini's free tier can't serve apps to EEA/UK/Swiss users and may use submitted data, so **no free-tier Gemini in the public demo**. If any LLM feature is ever exposed publicly, restrictions are enforced in the **backend**, not just hidden in the UI.
-- **Render:** one web service (one public port). Free services sleep after 15 minutes (~1 minute wake-up) and the **750 free hours are shared** with the dengue and Ceylon Trails services, so **no keep-awake pings**. Reviewed evidence is bundled with the deployment (ephemeral filesystem).
+- **Render:** one web service (one public port). Free services sleep after 15 minutes (~1 minute wake-up) and the **750 free hours are shared** with other services in the same free Render workspace, so **no keep-awake pings**. Reviewed evidence is bundled with the deployment (ephemeral filesystem).
 
 ## 8. Retrieval (built by hand first)
 Progression: 1 document parsing → 2 legal chunking (article/paragraph, parent IDs, nearby context) → 3 metadata (jurisdiction, instrument, version, language, dates, licence) → 4 keyword search (Postgres full-text) → 5 embeddings → 6 vector search (pgvector) → 7 hybrid (rank fusion) → 8 retrieval evaluation (Recall@5, MRR) → 9 adopt LlamaIndex **only if justified**, with an ADR explaining what it does internally.
@@ -193,7 +193,7 @@ Progression: 1 document parsing → 2 legal chunking (article/paragraph, parent 
 | 5 | 18–24 Jan | FastAPI + Jinja2 UI + security controls (+ Vietnam check if gate passed) | End-to-end demo with validation, limits, privacy controls |
 | 6 | 25–31 Jan | A/B/C/D evaluation, deployment, failure tests, smoke test after deploy | Deployed build, measured results, tested fallbacks |
 | 7 | 1–7 Feb | Improvements, README, architecture diagram, demo video, notes, tagged release | Release v1.0.0 |
-| Buffer | 8–14 Feb | Fix defects, rehearse interview, mock interview ≥ 8/10, profiles updated | DONE |
+| Buffer | 8–14 Feb | Fix defects, final polish | DONE |
 | v1.1 | after DONE | Vietnam (if not done) · Korea (if licence allows) · law-watch automation · MCP · Bedrock | — |
 
 ### Week 4 gate (Sun 17 Jan 2027): add Vietnam only if ALL are true
@@ -242,4 +242,4 @@ Personal data never mentioned → ask · same company is provider and deployer �
 Everything else (experiment history, full metrics, ADRs) lives in `docs/`.
 
 ## 17. Definition of DONE
-✅ Code works and is pushed · ✅ README with demo · ✅ PROJECT_NOTES.md (final rules v3) · ✅ Mock interview ≥ 8/10 · ✅ CV, LinkedIn, GitHub updated · ✅ skills-coverage map updated
+✅ Code works and is pushed · ✅ README with demo · ✅ PROJECT_NOTES.md (final rules v3)
