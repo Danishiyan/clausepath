@@ -1,10 +1,15 @@
 # ClausePath
 
+[![CI](https://github.com/Danishiyan/clausepath/actions/workflows/ci.yml/badge.svg)](https://github.com/Danishiyan/clausepath/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/live%20demo-clausepath.onrender.com-46E3B7)](https://clausepath.onrender.com/docs)
+
 **Cross-jurisdiction AI and data-protection checks for developers launching AI products abroad, starting with Sri Lankan teams serving EU customers.**
 
 Describe your AI product once. ClausePath checks it against the **EU AI Act** and **Sri Lanka's Personal Data Protection Act (PDPA)** and returns findings you can verify: each one names the rule, the role it applies to, the provision, the official source and the date it applies from. When the facts are not enough, it says so and asks for the missing ones instead of guessing.
 
-> **Status:** in development. The rules engine and the assessment API work and are tested. Live demo: coming early January 2027. See the [PRD](docs/PRD.md) for the full plan.
+> **Status:** in development. The rules engine and the assessment API work, are tested and are **live at [clausepath.onrender.com/docs](https://clausepath.onrender.com/docs)** (try `POST /v1/assess`). A web form for non-developers comes next. See the [PRD](docs/PRD.md) for the full plan.
+>
+> The free server sleeps when idle, so the first request after a break can take about a minute.
 >
 > ClausePath gives structured information, not legal advice.
 
