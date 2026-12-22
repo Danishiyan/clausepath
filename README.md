@@ -44,13 +44,14 @@ flowchart LR
     Q[Questionnaire<br/>rules/facts.yaml] --> P[Confirmed profile<br/>yes / no / unknown]
     P --> E[Deterministic rules engine<br/>rules/eu.yaml · rules/lk.yaml]
     S[Source register<br/>rules/sources.yaml] --> E
-    E --> F[Findings<br/>state · role · provision · source · dates]
+    E --> F[Findings<br/>state · role · provision · source · dates · tasks]
     F --> A[REST API /v1/assess]
 ```
 
 - **Rules are data, not code.** Each rule is a list of fact IDs in YAML (`requires`, `scope_any`, `exceptions`, `review_exceptions`), loaded with `yaml.safe_load`. Nothing in a rule file is executed.
 - **Fixed evaluation order:** a confirmed "no" → a clear exception → missing basic facts → a judgement exception (human review) → result. The same profile always gives the same findings.
 - **Checked at load time:** every fact a rule uses must exist in the questionnaire, every rule must cite an official **law** in the source register (guidance can explain a result but never decide it), and every question must be used by at least one rule.
+- **From finding to work items:** when a duty applies or needs review, the finding lists engineering tasks by lifecycle stage (design → build → deploy → monitor), stored in the same rule file. Tasks are practical guidance; they never change a result.
 - **No LLM decides anything.** An optional LLM will later turn a plain-language description into proposed answers, which the user confirms before assessment.
 
 ## Example
@@ -75,6 +76,16 @@ Result (summarised):
 | PDPA Part I | `APPLIES` | no, from 1 Jan 2027 |
 | PDPA s.26 | `REQUIRES_HUMAN_REVIEW` | no, from 1 Jan 2027 |
 | PDPA Part II | `NOT_COVERED` | pending commencement |
+
+Each `APPLIES` or `REQUIRES_HUMAN_REVIEW` finding also carries its tasks. For PDPA s.26 above:
+
+```json
+"tasks": [
+  {"stage": "design", "text": "Draw a data-flow map showing which personal data fields leave Sri Lanka and to which country."},
+  {"stage": "build",  "text": "Remove or mask personal data (names, phone numbers, ID numbers) before sending prompts to a foreign API where the feature allows it."},
+  {"stage": "deploy", "text": "Record each provider's processing region and terms, and give them to the person reviewing s.26."}
+]
+```
 
 ## API
 
@@ -104,7 +115,7 @@ docker run -p 8000:8000 clausepath
 
 ## Quality
 
-- Tests for every result state, both roles of one company, timing, every rule file and the source register; CI runs lint, tests and a Docker smoke test on every pull request.
+- Tests for every result state, tasks shown only when a duty is on the user, both roles of one company, timing, every rule file and the source register; CI runs lint, tests and a Docker smoke test on every pull request.
 - `main` is protected: changes go through pull requests with passing checks.
 
 ## Limitations

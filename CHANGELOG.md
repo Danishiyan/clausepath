@@ -9,6 +9,8 @@ All notable changes are recorded here. The format follows
 - Rules engine with five result states, per-role findings and timing (in operation / pending commencement).
 - Fact catalogue (questionnaire), source register and first EU AI Act and Sri Lanka PDPA rules.
 - `GET /v1/facts` and `POST /v1/assess` (confirmed answers only).
+- Engineering tasks by lifecycle stage on every duty, returned only when a duty applies or needs review.
+- Help text with real examples (LLM APIs, cloud hosts) for the questions most often misread.
 - Project skeleton: config, logging, API with /health, /ready and /version, tests, CI, Docker.
 
 ### Fixed
