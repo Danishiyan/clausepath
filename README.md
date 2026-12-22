@@ -1,13 +1,13 @@
 # ClausePath
 
 [![CI](https://github.com/Danishiyan/clausepath/actions/workflows/ci.yml/badge.svg)](https://github.com/Danishiyan/clausepath/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/live%20demo-clausepath.onrender.com-46E3B7)](https://clausepath.onrender.com/docs)
+[![Live demo](https://img.shields.io/badge/live%20demo-clausepath.onrender.com-46E3B7)](https://clausepath.onrender.com/)
 
 **Cross-jurisdiction AI and data-protection checks for developers launching AI products abroad, starting with Sri Lankan teams serving EU customers.**
 
 Describe your AI product once. ClausePath checks it against the **EU AI Act** and **Sri Lanka's Personal Data Protection Act (PDPA)** and returns findings you can verify: each one names the rule, the role it applies to, the provision, the official source and the date it applies from. When the facts are not enough, it says so and asks for the missing ones instead of guessing.
 
-> **Status:** in development. The rules engine and the assessment API work, are tested and are **live at [clausepath.onrender.com/docs](https://clausepath.onrender.com/docs)** (try `POST /v1/assess`). A web form for non-developers comes next. See the [PRD](docs/PRD.md) for the full plan.
+> **Status:** in development, and **live at [clausepath.onrender.com](https://clausepath.onrender.com/)**: answer the questions in your browser (or [see an example result](https://clausepath.onrender.com/check?is_ai_system=yes&offered_under_own_name=yes&used_under_own_authority=yes&established_in_eu=no&placed_on_eu_market=yes&output_used_in_eu=yes&interacts_directly_with_people=yes&ai_obvious_to_user=no&authorised_for_criminal_law=no&generates_synthetic_content=yes&emotion_or_biometric_categorisation=no&risk_signal=no&staff_operate_system=yes&processes_personal_data=yes&processing_in_sri_lanka=yes&domiciled_in_sri_lanka=yes&incorporated_in_sri_lanka=yes&offers_to_people_in_sri_lanka=no&monitors_people_in_sri_lanka=no&decides_purpose_and_means=yes&uses_processors=yes&data_leaves_sri_lanka=yes&confirm=yes)), or call the API documented at [/docs](https://clausepath.onrender.com/docs). See the [PRD](docs/PRD.md) for the full plan.
 >
 > The free server sleeps when idle, so the first request after a break can take about a minute.
 >
@@ -51,6 +51,7 @@ flowchart LR
     S[Source register<br/>rules/sources.yaml] --> E
     E --> F[Findings<br/>state · role · provision · source · dates · tasks]
     F --> A[REST API /v1/assess]
+    F --> W[Web form / and /check]
 ```
 
 - **Rules are data, not code.** Each rule is a list of fact IDs in YAML (`requires`, `scope_any`, `exceptions`, `review_exceptions`), loaded with `yaml.safe_load`. Nothing in a rule file is executed.
@@ -96,6 +97,8 @@ Each `APPLIES` or `REQUIRES_HUMAN_REVIEW` finding also carries its tasks. For PD
 
 | Route | Purpose |
 |---|---|
+| `GET /` | Web form: the questionnaire as yes / no / not sure choices |
+| `GET /check?…&confirm=yes` | Web result page, one law at a time or both side by side (`view=compare`); the answers are in the link, so a result can be shared |
 | `GET /v1/facts` | The questionnaire |
 | `POST /v1/assess` | Assess **confirmed** answers (unconfirmed answers and unknown questions are refused with 422) |
 | `GET /health` · `GET /ready` · `GET /version` | Liveness, readiness (rules loaded and consistent), version |
@@ -108,7 +111,7 @@ Interactive docs at `/docs` when the server is running.
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 python -m pytest                 # tests
-uvicorn src.api:app --reload     # http://localhost:8000/docs
+uvicorn src.api:app --reload     # web form at http://localhost:8000, API docs at /docs
 ```
 
 With Docker:
