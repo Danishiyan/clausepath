@@ -19,8 +19,8 @@
 | H1 | Startup research reported that much of the cost comes not from compliance itself but from not knowing what compliance will require (ITPro, 2026). A law-firm survey found many organisations unsure whether they are providers or deployers under the AI Act (Arthur Cox AI Survey, published Jul 2026). | ✅ Strong |
 | H2 | ICSE 2026 study on developers' use of sources for privacy issues: developers struggle to meet legal requirements, and legal information in LLM answers can be incorrect yet still shape decisions (arXiv 2511.08059). | ✅ Strong |
 | H3 | Same study; developer surveys on privacy-law compliance (arXiv 2512.14756) point to a need for help translating law into technical work. An ML engineering practitioner describes her EU AI Act work as translating legal requirements into engineering requirements (§2b, P1). | ✅ Strong |
-| H4a | Indirect, supply-side only: Sri Lankan-facing vendors now sell services for both laws (Xapi targets enterprises facing the PDPA and EU AI rules; consultancies sell ISO 42001 to Sri Lankan firms citing the EU AI Act). Shows the overlap is real for the market, **not** that developers want a tool. | 🟡 Some indirect evidence |
-| H4b | No evidence found. | 🔴 Unproven — top interview question |
+| H4a | Market size: Sri Lanka's IT/BPM industry has 680+ companies, 700+ startups and ~175,000 professionals, and earns 45% of services exports (SLASSCOM, Jul 2026). Indirect, supply-side only: Sri Lankan-facing vendors now sell services for both laws (Xapi targets enterprises facing the PDPA and EU AI rules; consultancies sell ISO 42001 to Sri Lankan firms citing the EU AI Act). Shows the overlap is real for the market, **not** that developers want a tool. | 🟡 Some indirect evidence |
+| H4b | Analogue only: law-firm and tracker tools make side-by-side comparison a core feature (DLA Piper and CMS let users compare 2–3 countries; regulations.ai publishes side-by-side comparisons), which shows **legal and compliance professionals** value the format. They compare laws in general, not one product's findings, and their users are not developers. | 🔴 Unproven for developers — top interview question |
 | H5 | Startup surveys report high regulatory cost and launch delays for small firms (e.g. ACT (The App Association) SME survey, Feb 2026). But free tools already exist (see §3), so "free" is not a differentiator. | ✅ True, not unique |
 | H6 | Weak: the main cost is uncertainty (H1), not search time. Retrieval is kept as *evidence for a decision*, not as the pitch. | ⚠️ Reframed |
 
@@ -58,6 +58,8 @@ Not used until verified: a company page (Mobiz) reported to mention both laws (c
 | Drop "free" as a selling point | Free tools already exist |
 
 ## 5. Interview plan (real interviews, to do)
+Full validation plan with survey, success criteria and outreach: `docs/research/h4-validation-plan.md`.
+
 - 3–5 developers or founders, **Sri Lankan / Asian teams first**, who have shipped or plan to ship AI features to users abroad.
 - 15 minutes, 5 questions: experience launching abroad · how they checked rules and what was hardest · reaction to the paper-assessment result · would they answer 10–12 questions / trust citations · is "not covered" acceptable.
 - Test **H4a**: "Did you (or would you) have to check Sri Lankan and EU rules for the same product?"
@@ -75,4 +77,8 @@ Not used until verified: a company page (Mobiz) reported to mention both laws (c
 - Subhashani, W.K.A.G. (2025), MBA thesis, University of Moratuwa — https://dl.lib.uom.lk/handle/123/25272
 - Daily Mirror (Sri Lanka), "Xapi unveils new brand identity and strategic vision for global governance innovation" — https://www.dailymirror.lk/business/Xapi-unveils-new-brand-identity-and-strategic-vision-for-global-governance-innovation/215-330449
 - Krish & Partners, "ISO 42001: A Strategic Passport for Businesses in Sri Lanka, Maldives, and Dubai" (LinkedIn article, Jan 2026)
+- DLA Piper, Data Protection Laws of the World — https://dlapiperdataprotection.com/
+- CMS, Data Law Navigator — https://cms.law/en/int/expert-guides/cms-expert-guide-to-data-protection-and-cyber-security-laws
+- regulations.ai, Compare AI Regulations — https://regulations.ai/compare
+- Daily FT, "SLASSCOM reflects on a year of creating opportunities" (15 Jul 2026)
 - Securiti, "Sri Lanka Personal Data Protection Act (PDPA) Assessment" — https://securiti.ai/assessments/sri-lanka-personal-data-protection-act-pdpa-assessment/
