@@ -1,21 +1,23 @@
-"""Web form: the same assessment as the API, as plain HTML pages for non-developers.
+"""Web pages for non-developers: the same assessment and law search as the API, as plain HTML.
 
 Answers travel in the page link (GET), so a result can be shared or bookmarked and
-nothing is stored. There are no text boxes, so no personal data can be entered.
+nothing is stored. The questionnaire has no text boxes, so no personal data can be entered there.
+The search page has one. It uses POST, so a question never appears in a link or the access log.
 """
 
 import re
 from collections import OrderedDict
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode
 
 from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from src.corpus import Passage
 from src.rules.models import Answer, Finding, ResultState
-from src.service import knowledge, run_assessment
+from src.service import QUESTION_LENGTH, knowledge, run_assessment, search_law
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -226,3 +228,53 @@ def check_page(request: Request) -> HTMLResponse:
         answered=len(answers),
         total=len(knowledge().catalogue.facts),
     )
+
+
+MAX_FORM_BYTES = 4096
+
+
+def search_page(request: Request, status: int = 200, **context) -> HTMLResponse:
+    values = {"question": "", "jurisdiction": "", "error": None, "hits": None, "method": None}
+    return render(
+        request,
+        "search.html",
+        status=status,
+        jurisdictions=JURISDICTIONS,
+        max_length=QUESTION_LENGTH[1],
+        **{**values, **context},
+    )
+
+
+@router.get("/search", response_class=HTMLResponse)
+def search_form(request: Request) -> HTMLResponse:
+    return search_page(request)
+
+
+@router.post("/search", response_class=HTMLResponse)
+async def search_results(request: Request) -> HTMLResponse:
+    """Show the passages closest to the question. Reads the form without storing it."""
+    body = b""
+    async for part in request.stream():
+        body += part
+        if len(body) > MAX_FORM_BYTES:
+            return search_page(request, status=413, error="That question is too long.")
+    form = parse_qs(body.decode("utf-8", errors="replace"))
+    question = form.get("question", [""])[0].strip()
+    jurisdiction = form.get("jurisdiction", [""])[0]
+    shown = {"question": question, "jurisdiction": jurisdiction}
+    shortest, longest = QUESTION_LENGTH
+    if not shortest <= len(question) <= longest:
+        message = f"Please write a question of {shortest} to {longest} characters."
+        return search_page(request, status=422, error=message, **shown)
+    if jurisdiction and jurisdiction not in JURISDICTIONS:
+        return search_page(request, status=422, error="Please choose a law from the list.", **shown)
+    # The model needs some CPU time, so it runs in a worker thread and other visitors don't wait.
+    found = await run_in_threadpool(search_law, question, jurisdiction or None)
+    hits = [
+        {
+            "passage": passage_view(r.passage),
+            "amendments": [passage_view(a) for a in r.amendments],
+        }
+        for r in found.results
+    ]
+    return search_page(request, hits=hits, method=found.method, **shown)

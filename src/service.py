@@ -82,6 +82,7 @@ class LawResult(BaseModel):
     amendments: list[Passage]  # the texts that changed this passage; read them together
 
 
+QUESTION_LENGTH = (3, 200)  # characters, for the API and the web page
 SearchMethod = Literal["meaning", "keyword"]
 
 
