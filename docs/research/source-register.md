@@ -18,7 +18,7 @@
 ## v1 core: EU
 | id | type | Document | authority | url | version / dates | reuse | status |
 |---|---|---|---|---|---|---|---|
-| `eu-aia` | law | Regulation (EU) 2024/1689 (AI Act) — **consolidated text as at 27 Jul 2026** (incl. the Omnibus) | EU (EUR-Lex) | https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng/pdf | Art. 4 from 2 Feb 2025 (replaced 27 Jul 2026) · Art. 50 from 2 Aug 2026 | EUR-Lex reuse with attribution (Commission reuse policy, CC BY 4.0 for EU-owned texts) — confirm exceptions | ✅ version · 🟡 reuse wording |
+| `eu-aia` | law | Regulation (EU) 2024/1689 (AI Act) — **consolidated text as at 27 Jul 2026** (incl. the Omnibus) | EU (EUR-Lex) | https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng/pdf | Art. 4 from 2 Feb 2025 (replaced 27 Jul 2026) · Art. 50 from 2 Aug 2026 | © European Union, https://eur-lex.europa.eu — reuse allowed provided the source is acknowledged (EUR-Lex legal notice). Only the Official Journal is authentic. | ✅ version · ✅ reuse |
 | `eu-omnibus` | amending | Regulation (EU) 2026/1744 (Digital Omnibus on AI) | EU (EUR-Lex) | http://data.europa.eu/eli/reg/2026/1744/oj | OJ 24 Jul 2026 · in force 27 Jul 2026 · Art. 50(2) grace to 2 Dec 2026 for systems on the market before 2 Aug 2026 | as above | ✅ |
 | `eu-guide-50` | guidance | Commission Guidelines on transparency obligations under Article 50 (C/2026/6005) | European Commission | https://eur-lex.europa.eu/eli/C/2026/6005 | 2026 | as above — confirm | 🟡 reuse to confirm |
 | `eu-faq-50` | guidance | Commission FAQ: transparency obligations under Article 50 | European Commission (Digital Strategy) | https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act | page date to record | Commission website reuse policy — confirm | 🟡 |
@@ -27,7 +27,7 @@
 ## v1 core: Sri Lanka
 | id | type | Document | authority | url | version / dates | reuse | status |
 |---|---|---|---|---|---|---|---|
-| `lk-pdpa` | law | Personal Data Protection Act, No. 9 of 2022 | Govt of Sri Lanka (Dept. of Govt Printing) | https://documents.gov.lk/view/acts/2022/3/09-2022_E.pdf | certified 19 Mar 2022 | Official legislative text excluded from copyright, IP Act No. 36 of 2003 s.8(b) — confirm wording | ✅ URL · 🟡 reuse wording |
+| `lk-pdpa` | law | Personal Data Protection Act, No. 9 of 2022 | Govt of Sri Lanka (Dept. of Govt Printing) | https://www.dpa.gov.lk/acts/Data%20Protection%20Act%20SL%20-%20English%20(2).pdf (the documents.gov.lk copy returned 404 on 22 Dec 2026) | certified 19 Mar 2022 | No copyright protection for "any official text of a legislative, administrative or legal nature": IP Act No. 36 of 2003 s.8(b) (wording checked on WIPO Lex) | ✅ URL · ✅ reuse |
 | `lk-pdpa-amd-2025` | amending | Personal Data Protection (Amendment) Act, No. 22 of 2025 | Data Protection Authority of Sri Lanka | https://dpa.gov.lk/acts/22-2025_E_251104_201549.pdf | certified 30 Oct 2025 | as above | ✅ URL |
 | `lk-gazette-2498-16` | commencement | Extraordinary Gazette No. 2498/16 — s.2, s.3, Part I, Part III in operation from 1 Jan 2027 | President / Minister of Digital Economy | https://documents.gov.lk/view/egz/2026/7/2498-16_E.pdf | Order 13 Jul 2026 · published 22 Jul 2026 · operation 1 Jan 2027 | as above | ✅ |
 | `lk-ip-act` | law (for reuse only) | Intellectual Property Act, No. 36 of 2003 (s.8(b)) | Govt of Sri Lanka | official URL to record | — | as above | 🟡 |
@@ -53,6 +53,8 @@ Law-firm notes, news and unofficial article sites (e.g. artificialintelligenceac
 
 ## To finish this week
 - [x] AI Act consolidated version (27 Jul 2026) and Omnibus ELI recorded
-- [ ] Confirm reuse terms for EUR-Lex texts and the Commission guidelines/FAQ
-- [ ] Confirm IP Act s.8(b) wording and URL
+- [x] Confirm reuse terms for EUR-Lex legal texts (corpus uses only the AI Act)
+- [ ] Confirm reuse terms for the Commission guidelines/FAQ
+- [x] Confirm IP Act s.8(b) wording
+- [ ] Record the IP Act's official URL
 - [ ] Vietnam: official English source + reuse terms (needed before the Week 4 gate)
