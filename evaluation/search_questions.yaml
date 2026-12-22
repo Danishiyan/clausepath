@@ -4,6 +4,7 @@
 # split dev  = used while choosing settings.
 # split test = held back until the settings were fixed, then scored with and without the word
 #              dictionary described in the README. Don't tune on these.
+# split final = written later, for comparing BM25 with a meaning-based search. Score it once.
 version: "1"
 questions:
   # --- dev: EU AI Act ---
@@ -50,3 +51,36 @@ questions:
   - {id: t18, split: test, question: "When is an impact assessment needed?", relevant: ["lk-pdpa:s24"]}
   - {id: t19, split: test, question: "How big can the penalty be for breaking the data protection law?", relevant: ["lk-pdpa:s38"]}
   - {id: t20, split: test, question: "What must a company that processes data for another company do?", relevant: ["lk-pdpa:s22"]}
+  # --- final: a second held-back set, written before the meaning-based search existed. ---
+  # The test questions above had been read while explaining BM25's misses, so they could
+  # no longer give a clean score for a new method.
+  - {id: f01, split: final, question: "How many years do I keep the paperwork for a high-risk product?", relevant: ["eu-aia:art18(1)", "eu-aia:art47(1)"]}
+  - {id: f02, split: final, question: "My AI product turns out to break the rules after launch. What now?", relevant: ["eu-aia:art20(1)"]}
+  - {id: f03, split: final, question: "Does a foreign company need someone in Europe to represent it?", relevant: ["eu-aia:art22(1)"]}
+  - {id: f04, split: final, question: "Where do I put the CE logo on software?", relevant: ["eu-aia:art48(2)", "eu-aia:art48(3)"]}
+  - {id: f05, split: final, question: "Do I have to list my system in a public register?", relevant: ["eu-aia:art49(1)", "eu-aia:art49(2)"]}
+  - {id: f06, split: final, question: "Who can I complain to if a company ignores the AI rules?", relevant: ["eu-aia:art85"]}
+  - {id: f07, split: final, question: "Are whistleblowers protected?", relevant: ["eu-aia:art87"]}
+  - {id: f08, split: final, question: "Is open-source AI exempt?", relevant: ["eu-aia:art2(12)"]}
+  - {id: f09, split: final, question: "Do the rules cover an AI I only use at home as a hobby?", relevant: ["eu-aia:art2(10)"]}
+  - {id: f10, split: final, question: "Is a university experiment covered?", relevant: ["eu-aia:art2(6)", "eu-aia:art2(8)"]}
+  - {id: f11, split: final, question: "What counts as a fake video under the law?", relevant: ["eu-aia:art3(60)"]}
+  - {id: f12, split: final, question: "When is an update big enough to need a new check?", relevant: ["eu-aia:art3(23)", "eu-aia:art43(4)"]}
+  - {id: f13, split: final, question: "What should the user manual contain?", relevant: ["eu-aia:art13(3)"]}
+  - {id: f14, split: final, question: "Do I have to publish how accurate my model is?", relevant: ["eu-aia:art15(3)"]}
+  - {id: f15, split: final, question: "What paperwork must the maker of a large language model prepare?", relevant: ["eu-aia:art53(1)"]}
+  - {id: f16, split: final, question: "How much can the maker of a large language model be fined?", relevant: ["eu-aia:art101(1)"]}
+  - {id: f17, split: final, question: "Do test participants have to agree first?", relevant: ["eu-aia:art61(1)"]}
+  - {id: f18, split: final, question: "Is there an easier path for tiny businesses?", relevant: ["eu-aia:art63(1)", "eu-aia:art62(1)"]}
+  - {id: f19, split: final, question: "Can I reuse data I collected for something else?", relevant: ["lk-pdpa:s6"]}
+  - {id: f20, split: final, question: "What do I have to put in a privacy notice?", relevant: ["lk-pdpa:s11"]}
+  - {id: f21, split: final, question: "Can people see what a company knows about them?", relevant: ["lk-pdpa:s13"]}
+  - {id: f22, split: final, question: "How many days do I have to answer a user's request?", relevant: ["lk-pdpa:s17", "lk-pdpa-amd-2025:s4"]}
+  - {id: f23, split: final, question: "A company refused to erase my data. Where do I go next?", relevant: ["lk-pdpa:s19"]}
+  - {id: f24, split: final, question: "What records prove that I follow the privacy rules?", relevant: ["lk-pdpa:s12"]}
+  - {id: f25, split: final, question: "What if my risk check shows people could be harmed?", relevant: ["lk-pdpa:s25"]}
+  - {id: f26, split: final, question: "Who enforces privacy in Sri Lanka?", relevant: ["lk-pdpa:s28", "lk-pdpa:s31", "lk-pdpa:s32"]}
+  - {id: f27, split: final, question: "What makes a privacy fine bigger or smaller?", relevant: ["lk-pdpa:s39"]}
+  - {id: f28, split: final, question: "What makes it legal to use someone's information?", relevant: ["lk-pdpa:s5"]}
+  - {id: f29, split: final, question: "Which language version of the Sri Lankan act wins?", relevant: ["lk-pdpa:s57", "lk-pdpa-amd-2025:s16"]}
+  - {id: f30, split: final, question: "Can the government get an exception from the privacy law?", relevant: ["lk-pdpa:s40"]}

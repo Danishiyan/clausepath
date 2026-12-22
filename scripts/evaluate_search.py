@@ -57,7 +57,7 @@ def measure(rank: Ranker, questions: list[dict]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    parser.add_argument("--split", choices=["dev", "test", "final"], default="dev")
     parser.add_argument("--misses", action="store_true")
     args = parser.parse_args()
     questions, index = load_questions(args.split), SearchIndex(load_corpus())
