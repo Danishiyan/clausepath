@@ -11,7 +11,15 @@ from src.config import load_config
 from src.log import setup_logging
 from src.rules.catalogue import Fact, UnknownFactError
 from src.rules.models import Answer
-from src.service import AssessResponse, SearchResponse, knowledge, run_assessment, search_law
+from src.service import (
+    AssessResponse,
+    SearchMethod,
+    SearchResponse,
+    knowledge,
+    run_assessment,
+    search_law,
+    semantic_index,
+)
 from src.web import router as web_router
 
 setup_logging()
@@ -40,14 +48,16 @@ class SearchRequest(BaseModel):
     question: str = Field(min_length=3, max_length=200)
     jurisdiction: Literal["EU", "LK"] | None = None
     limit: int = Field(default=5, ge=1, le=10)
+    method: SearchMethod = "meaning"
 
 
 def check_ready() -> list[str]:
     """Return a list of problems that stop the service from serving (empty = ready)."""
     try:
         knowledge()
+        semantic_index()  # also loads the model, so the first search is not slow
     except Exception as exc:  # any load or validation error means "not ready"
-        return [f"rules failed to load: {exc}"]
+        return [f"rules or search failed to load: {exc}"]
     return []
 
 
@@ -94,5 +104,5 @@ def assess_profile(request: AssessRequest) -> AssessResponse:
 
 @app.post("/v1/search")
 def search(request: SearchRequest) -> SearchResponse:
-    """Find passages of the law by keyword. POST keeps the question out of the access log."""
-    return search_law(request.question, request.jurisdiction, request.limit)
+    """Find passages of the law. The question stays on this server and out of its access log."""
+    return search_law(request.question, request.jurisdiction, request.limit, request.method)
