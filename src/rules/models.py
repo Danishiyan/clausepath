@@ -40,6 +40,28 @@ class ResultState(StrEnum):
     NOT_COVERED = "NOT_COVERED"
 
 
+class Stage(StrEnum):
+    """Where in the product lifecycle an engineering task is done."""
+
+    DESIGN = "design"
+    BUILD = "build"
+    DEPLOY = "deploy"
+    MONITOR = "monitor"
+
+
+class Task(BaseModel):
+    """One concrete engineering step that helps meet a duty. Guidance, not a legal test."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    stage: Stage
+    text: str = Field(min_length=1)
+
+
+# A to-do list only makes sense when the duty is (or may be) on the user.
+TASK_STATES = frozenset({ResultState.APPLIES, ResultState.REQUIRES_HUMAN_REVIEW})
+
+
 class Profile(BaseModel):
     """The facts about one product, as the user confirmed them."""
 
@@ -78,6 +100,7 @@ class Finding(BaseModel):
     applies_from: date | None = None
     pending_commencement: bool = False
     in_operation: bool | None = None
+    tasks: tuple[Task, ...] = ()
 
     @model_validator(mode="after")
     def state_matches_details(self) -> "Finding":
@@ -92,4 +115,6 @@ class Finding(BaseModel):
             raise ValueError("pending commencement means NOT_COVERED with no start date")
         if self.in_operation is not None and self.applies_from is None:
             raise ValueError("in_operation needs an applies_from date")
+        if self.tasks and self.state not in TASK_STATES:
+            raise ValueError("tasks are only shown when a duty applies or needs review")
         return self
