@@ -2,6 +2,8 @@
 # Check order (src/rules/engine.py): requires -> scope_any -> exceptions
 # -> missing basic facts -> review_exceptions -> missing exception facts -> result.
 # `&name` defines a YAML anchor and `*name` reuses it, so shared conditions are written once.
+# `tasks` are engineering steps shown only when a duty applies or needs review.
+# They are practical guidance for builders, not extra legal conditions.
 version: "1"
 jurisdiction: EU
 rules:
@@ -18,6 +20,15 @@ rules:
     # "Obvious to a reasonably well-informed person" is a judgement, so a "yes"
     # goes to human review instead of being accepted as DOES_NOT_APPLY.
     review_exceptions: &art50_1_review [ai_obvious_to_user]
+    tasks:
+      - stage: design
+        text: Decide where people first meet the system (chat window, voice line, email reply) and place an "AI assistant" notice there.
+      - stage: build
+        text: Show the notice before or with the system's first reply, not only in the terms of service.
+      - stage: deploy
+        text: Add an automated UI test that fails if the first screen of a new conversation has no AI notice.
+      - stage: monitor
+        text: Re-check the notice after every redesign, new channel or new language.
 
   # Art. 50(5) sets HOW and WHEN the Art. 50(1) notice is given, so it has the same conditions.
   - id: eu.art50_5.notice_manner
@@ -31,6 +42,15 @@ rules:
     scope_any: *provider_scope
     exceptions: *art50_1_exceptions
     review_exceptions: *art50_1_review
+    tasks:
+      - stage: design
+        text: Write the notice in plain words that stand apart from other text (for example a labelled banner, not a footnote).
+      - stage: build
+        text: Make the notice readable by screen readers and keyboard users, with enough colour contrast.
+      - stage: build
+        text: For voice products, say the notice out loud at the start of the call.
+      - stage: deploy
+        text: Test that the notice appears no later than the first interaction on every channel you ship.
 
   - id: eu.art4.ai_literacy.provider
     version: "1"
@@ -41,6 +61,13 @@ rules:
     applies_from: 2025-02-02
     requires: [is_ai_system, offered_under_own_name, staff_operate_system]
     scope_any: *provider_scope
+    tasks:
+      - stage: design
+        text: List the staff and contractors who build, run or support the system.
+      - stage: build
+        text: Write a short guide on how the system works, what it gets wrong and when to escalate to a person.
+      - stage: monitor
+        text: Keep a record of who received the guide or training, and refresh it when the system or model changes.
 
   - id: eu.art4.ai_literacy.deployer
     version: "1"
@@ -51,6 +78,13 @@ rules:
     applies_from: 2025-02-02
     requires: [is_ai_system, used_under_own_authority, staff_operate_system]
     scope_any: [established_in_eu, output_used_in_eu]
+    tasks:
+      - stage: design
+        text: List the staff who use the system's output or answer customers with it.
+      - stage: build
+        text: Give them a short guide on the system's limits and how to check or override its output.
+      - stage: monitor
+        text: Keep a record of the training and refresh it when the system or its use changes.
 
   # --- Coverage flags: honest gaps, never a legal conclusion -------------------
   - id: eu.art50_2.output_marking

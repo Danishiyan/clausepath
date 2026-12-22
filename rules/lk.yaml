@@ -1,6 +1,8 @@
 # Sri Lanka Personal Data Protection Act, No. 9 of 2022 (as amended by Act No. 22 of 2025).
 # s.2, s.3, Part I and Part III are in operation from 1 Jan 2027 (Gazette 2498/16).
 # Section ranges checked in docs/research/wording-verification.md.
+# Part I section names follow the Data Protection Authority's Circular 01/2024.
+# `tasks` are engineering steps shown only when a duty applies or needs review.
 version: "1"
 jurisdiction: LK
 rules:
@@ -19,6 +21,19 @@ rules:
       - incorporated_in_sri_lanka
       - offers_to_people_in_sri_lanka
       - monitors_people_in_sri_lanka
+    tasks:
+      - stage: design
+        text: Write down the purpose of each piece of personal data you collect, and do not reuse it for an unrelated purpose (s.6, s.7).
+      - stage: design
+        text: Collect only the fields the feature needs; for example, strip names and phone numbers from chat logs you keep for analytics.
+      - stage: build
+        text: Protect stored and transmitted personal data with encryption and access controls (s.10).
+      - stage: build
+        text: Set a retention period for chat logs and delete or anonymise them automatically when it ends (s.9).
+      - stage: build
+        text: Tell users, in plain words, what you collect, why and who receives it (s.11).
+      - stage: monitor
+        text: Keep processing records as part of a data protection management programme (s.12).
 
   - id: lk.part3.processor_arrangement
     version: "1"
@@ -29,6 +44,13 @@ rules:
     applies_from: 2027-01-01
     requires: [processes_personal_data, decides_purpose_and_means, uses_processors]
     scope_any: *pdpa_scope
+    tasks:
+      - stage: design
+        text: List every service that handles personal data for you (LLM API, cloud host, analytics, email) and what data each one receives.
+      - stage: deploy
+        text: Keep each provider's data processing terms and check how long they store your requests.
+      - stage: monitor
+        text: Check whether you must appoint a data protection officer under s.20, and review the list when you add a provider.
 
   - id: lk.s26.cross_border
     version: "1"
@@ -43,6 +65,13 @@ rules:
     note: >-
       Personal data leaves Sri Lanka (for example to a foreign LLM API). Whether the
       transfer is allowed depends on safeguards under s.26 as amended; a person should check.
+    tasks:
+      - stage: design
+        text: Draw a data-flow map showing which personal data fields leave Sri Lanka and to which country.
+      - stage: build
+        text: Remove or mask personal data (names, phone numbers, ID numbers) before sending prompts to a foreign API where the feature allows it.
+      - stage: deploy
+        text: Record each provider's processing region and terms, and give them to the person reviewing s.26.
 
   # --- Provisions with no commencement date yet ---------------------------------
   - id: lk.part2.data_subject_rights

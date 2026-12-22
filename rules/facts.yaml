@@ -6,10 +6,12 @@ facts:
   # --- EU AI Act -------------------------------------------------------------
   - id: is_ai_system
     question: Is the product an AI system (for example, it uses a machine-learning model or an LLM)?
+    help: "Calling an LLM API (OpenAI, Gemini, Claude) or running your own model counts. A chatbot built only from fixed if/else rules usually does not. If unsure, answer \"unknown\"."
     jurisdictions: [EU]
     feeds: AI Act Art. 3(1)
   - id: offered_under_own_name
     question: Did your company develop the system and offer it under its own name or brand?
+    help: "Answer yes even if the model comes from another company, as long as you build the product and publish or sell it under your brand."
     jurisdictions: [EU]
     feeds: AI Act Art. 3(3) (provider)
   - id: used_under_own_authority
@@ -26,6 +28,7 @@ facts:
     feeds: AI Act Art. 2(1)(a)
   - id: output_used_in_eu
     question: Is the system's output (answers, decisions, content) used in the EU?
+    help: "For example, customers in Germany read your chatbot's replies."
     jurisdictions: [EU]
     feeds: AI Act Art. 2(1)(c)
   - id: interacts_directly_with_people
@@ -55,6 +58,7 @@ facts:
     feeds: AI Act Art. 5, Art. 6 and Annex III (screening only)
   - id: staff_operate_system
     question: Do staff or contractors operate or use the system on your company's behalf?
+    help: "For example, support agents who read, edit or approve the AI's replies."
     jurisdictions: [EU]
     feeds: AI Act Art. 4
 
@@ -65,6 +69,7 @@ facts:
     feeds: PDPA s.2
   - id: processing_in_sri_lanka
     question: Does any of the processing happen in Sri Lanka (team, servers or code run there)?
+    help: "Answer yes if your team or servers in Sri Lanka handle the data, even when all your customers are abroad."
     jurisdictions: [LK]
     feeds: PDPA s.2(1)(a)
   - id: domiciled_in_sri_lanka
@@ -85,13 +90,16 @@ facts:
     feeds: PDPA s.2(1)(b)(iv)
   - id: decides_purpose_and_means
     question: Does your company decide why and how the personal data is processed?
+    help: "Answer yes if your company decides what data the product collects and what it is used for."
     jurisdictions: [LK]
     feeds: PDPA Part III (controller)
   - id: uses_processors
     question: Does another company process the data for you (for example an LLM API or cloud host)?
+    help: "Calling an LLM API (OpenAI, Gemini, Claude) or hosting on a cloud service (AWS, Render, Firebase) counts."
     jurisdictions: [LK]
     feeds: PDPA Part III (processor)
   - id: data_leaves_sri_lanka
     question: Is personal data sent outside Sri Lanka (for example to a foreign LLM API)?
+    help: "Most LLM APIs (OpenAI, Gemini, Claude) and many cloud hosts run outside Sri Lanka, so sending user messages to them usually counts."
     jurisdictions: [LK]
     feeds: PDPA s.26

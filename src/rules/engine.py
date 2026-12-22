@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.config import PROJECT_ROOT
 from src.rules.catalogue import FactCatalogue, check_profile
-from src.rules.models import Answer, Finding, Profile, ResultState, Role
+from src.rules.models import TASK_STATES, Answer, Finding, Profile, ResultState, Role, Task
 from src.rules.sources import DECIDING_TYPES, SourceRegister
 
 RULES_DIR = PROJECT_ROOT / "rules"
@@ -46,6 +46,7 @@ class Rule(BaseModel):
     flag_state: Literal[ResultState.NOT_COVERED, ResultState.REQUIRES_HUMAN_REVIEW] | None = None
     note: str | None = None
     pending_commencement: bool = False
+    tasks: list[Task] = []
 
     @model_validator(mode="after")
     def kind_matches_fields(self) -> "Rule":
@@ -59,6 +60,8 @@ class Rule(BaseModel):
             self.flag_state is not ResultState.NOT_COVERED or self.applies_from is not None
         ):
             raise ValueError(f"{self.id}: pending commencement = NOT_COVERED flag, no date")
+        if self.kind == "flag" and self.tasks:
+            raise ValueError(f"{self.id}: a flag reports a gap, so it has no tasks")
         return self
 
     def fact_ids(self) -> set[str]:
@@ -145,6 +148,7 @@ def evaluate(
             applies_from=rule.applies_from,
             pending_commencement=rule.pending_commencement,
             in_operation=in_operation,
+            tasks=tuple(rule.tasks) if state in TASK_STATES else (),
         )
 
     if rule.kind == "flag":
