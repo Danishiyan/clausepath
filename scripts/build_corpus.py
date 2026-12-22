@@ -4,7 +4,8 @@
     python scripts/build_corpus.py --check    # rebuild in memory and fail if corpus/ is out of date
 
 Steps for every source:
-1. Download the official PDF into .cache/corpus/ (not committed).
+1. Download the official PDF into .cache/corpus/ (not committed). EUR-Lex blocks scripts, so
+   the EU PDF is saved there by hand; the script prints the link and the file name.
 2. Check its SHA-256 against the pinned value, so a silently changed file is noticed.
 3. Extract the text with pdfplumber (MIT licence) and split it into chunks:
    EU AI Act -> one chunk per article paragraph (Art. 3 -> one per definition);
@@ -19,6 +20,7 @@ import hashlib
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -87,19 +89,46 @@ class Chunk:
 # --- download + checksum ----------------------------------------------------------
 
 
-def fetch(source: Source) -> Path:
-    CACHE.mkdir(parents=True, exist_ok=True)
-    path = CACHE / f"{source.id}.pdf"
-    if not path.exists():
-        request = urllib.request.Request(source.url, headers={"User-Agent": "clausepath-corpus"})
+def is_pdf(data: bytes) -> bool:
+    return data.startswith(b"%PDF-")
+
+
+def download(source: Source) -> bytes:
+    """Return the PDF bytes, or stop with instructions if the site did not send a PDF.
+
+    EUR-Lex answers scripts with a browser check (HTTP 202 and an empty body). We don't try
+    to get around it: a person saves the file from the browser instead.
+    """
+    request = urllib.request.Request(source.url, headers={"User-Agent": "clausepath-corpus"})
+    try:
         with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (fixed URLs)
-            path.write_bytes(response.read())
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            status, data = response.status, response.read()
+    except urllib.error.URLError as error:
+        status, data = str(error), b""
+    if status != 200 or not is_pdf(data):
+        raise SystemExit(
+            f"{source.id}: the site did not send a PDF (status: {status}, {len(data)} bytes).\n"
+            f"Open this link in a browser: {source.url}\n"
+            f"Save the PDF as: {CACHE / source.id}.pdf\nThen run this script again."
+        )
+    return data
+
+
+def fetch(source: Source) -> Path:
+    """Return the cached PDF, downloading it first if needed. Its hash must match the pin."""
+    path = CACHE / f"{source.id}.pdf"
+    cached = path.read_bytes() if path.exists() else b""
+    data = cached if is_pdf(cached) else download(source)
+    digest = hashlib.sha256(data).hexdigest()
     if digest != source.sha256:
         raise SystemExit(
-            f"{source.id}: SHA-256 {digest} does not match the pinned value. The official file "
-            "changed: review it, then update the pinned hash and version on purpose."
+            f"{source.id}: SHA-256 {digest} does not match the pinned value.\n"
+            "The PDF is not the pinned version: compare it with the official text, then "
+            "update the pinned hash and version on purpose."
         )
+    if data is not cached:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)  # only a checked file is ever cached
     return path
 
 

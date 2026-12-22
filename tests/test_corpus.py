@@ -4,12 +4,15 @@ The corpus is built by scripts/build_corpus.py from pinned official PDFs. These 
 only the committed files, so they need no network and no PDF library.
 """
 
+import hashlib
 import json
 import re
 from pathlib import Path
 
 import pytest
 import yaml
+
+from scripts import build_corpus
 
 CORPUS = Path(__file__).resolve().parents[1] / "corpus"
 SOURCES = Path(__file__).resolve().parents[1] / "rules" / "sources.yaml"
@@ -88,3 +91,58 @@ def test_amendments_are_linked_both_ways(chunks):
     for chunk in chunks.values():
         for other in chunk["amended_by"]:
             assert chunk["number"] in chunks[other]["amends"]
+
+
+class FakeResponse:
+    def __init__(self, status: int, data: bytes):
+        self.status = status
+        self.data = data
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self) -> bytes:
+        return self.data
+
+
+@pytest.fixture
+def fake_site(monkeypatch, tmp_path):
+    """Point the build script at a temporary cache and a fake website."""
+    monkeypatch.setattr(build_corpus, "CACHE", tmp_path)
+
+    def serve(status: int, data: bytes) -> Path:
+        monkeypatch.setattr(
+            build_corpus.urllib.request, "urlopen", lambda *a, **k: FakeResponse(status, data)
+        )
+        return tmp_path
+
+    return serve
+
+
+def make_source(data: bytes) -> build_corpus.Source:
+    sha256 = hashlib.sha256(data).hexdigest()
+    return build_corpus.Source("demo", "https://example.org/a.pdf", sha256, "v1", "lk_sections")
+
+
+@pytest.mark.parametrize(("status", "body"), [(202, b""), (200, b""), (200, b"<html>check</html>")])
+def test_a_blocked_download_is_explained_and_never_cached(fake_site, status, body):
+    cache = fake_site(status, body)
+    with pytest.raises(SystemExit, match="did not send a PDF"):
+        build_corpus.fetch(make_source(b"%PDF-real"))
+    assert list(cache.iterdir()) == []
+
+
+def test_a_changed_pdf_is_rejected_and_never_cached(fake_site):
+    cache = fake_site(200, b"%PDF-new")
+    with pytest.raises(SystemExit, match="does not match the pinned value"):
+        build_corpus.fetch(make_source(b"%PDF-old"))
+    assert list(cache.iterdir()) == []
+
+
+def test_an_empty_cached_file_is_replaced(fake_site):
+    cache = fake_site(200, b"%PDF-real")
+    (cache / "demo.pdf").write_bytes(b"")
+    assert build_corpus.fetch(make_source(b"%PDF-real")).read_bytes() == b"%PDF-real"
