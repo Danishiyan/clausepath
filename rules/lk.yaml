@@ -2,8 +2,10 @@
 # s.2, s.3, Part I and Part III are in operation from 1 Jan 2027 (Gazette 2498/16).
 # Section ranges checked in docs/research/wording-verification.md.
 # Part I section names follow the Data Protection Authority's Circular 01/2024.
+# `evidence` lists the corpus passages shown under a finding, most direct first. They never
+# change a result. An amended section must be listed with the passage that amends it.
 # `tasks` are engineering steps shown only when a duty applies or needs review.
-version: "1"
+version: "2"
 jurisdiction: LK
 rules:
   - id: lk.part1.processing_obligations
@@ -11,6 +13,7 @@ rules:
     title: Follow the data processing obligations
     provision: PDPA s.2(1) and Part I (ss.4-12)
     source_id: lk-pdpa
+    evidence: ["lk-pdpa:s2", "lk-pdpa:s4", "lk-pdpa:s5", "lk-pdpa:s6", "lk-pdpa:s7", "lk-pdpa:s8", "lk-pdpa:s9", "lk-pdpa:s10", "lk-pdpa:s11", "lk-pdpa:s12", "lk-pdpa-amd-2025:s3"]
     role: controller
     applies_from: 2027-01-01
     requires: [processes_personal_data, decides_purpose_and_means]
@@ -40,6 +43,7 @@ rules:
     title: Put controller and processor duties in place
     provision: PDPA Part III (ss.20-26)
     source_id: lk-pdpa
+    evidence: ["lk-pdpa:s21", "lk-pdpa:s20", "lk-pdpa-amd-2025:s7", "lk-pdpa:s2"]
     role: controller
     applies_from: 2027-01-01
     requires: [processes_personal_data, decides_purpose_and_means, uses_processors]
@@ -53,26 +57,32 @@ rules:
         text: Check whether you must appoint a data protection officer under s.20, and review the list when you add a provider.
 
   - id: lk.s26.cross_border
-    version: "1"
+    version: "2"
     title: Check the conditions for sending personal data abroad
-    provision: PDPA s.26
+    provision: PDPA s.26 (replaced by Act No. 22 of 2025)
     source_id: lk-pdpa
+    evidence: ["lk-pdpa-amd-2025:s10", "lk-pdpa:s2"]
     role: controller
     applies_from: 2027-01-01
     requires: [processes_personal_data, decides_purpose_and_means, data_leaves_sri_lanka]
     scope_any: *pdpa_scope
     when_met: REQUIRES_HUMAN_REVIEW
     note: >-
-      Personal data leaves Sri Lanka (for example to a foreign LLM API). Whether the
-      transfer is allowed depends on safeguards under s.26 as amended; a person should check.
+      Personal data leaves Sri Lanka (for example to a foreign LLM API). The current s.26 allows
+      this only if you comply with Part I, Part II and ss.20-25 and use the instruments the
+      Authority specifies, or if an exception in s.26(3) fits, such as explicit consent. A person
+      should check which route you can use.
     tasks:
       - stage: design
         text: Draw a data-flow map showing which personal data fields leave Sri Lanka and to which country.
+      - stage: design
+        text: Write down which s.26 route you rely on (the Authority's instruments under s.26(2), or a named exception in s.26(3)) and why.
       - stage: build
         text: Remove or mask personal data (names, phone numbers, ID numbers) before sending prompts to a foreign API where the feature allows it.
       - stage: deploy
         text: Record each provider's processing region and terms, and give them to the person reviewing s.26.
 
+  # Evidence for both flags is s.1(3) as amended: the Minister sets start dates by Order.
   # --- Provisions with no commencement date yet ---------------------------------
   - id: lk.part2.data_subject_rights
     version: "1"
@@ -82,6 +92,7 @@ rules:
     title: Data subject rights
     provision: PDPA Part II
     source_id: lk-pdpa
+    evidence: ["lk-pdpa-amd-2025:s2"]
     role: controller
     requires: [processes_personal_data]
     note: >-
@@ -96,6 +107,7 @@ rules:
     title: Penalties
     provision: PDPA Part VII
     source_id: lk-pdpa
+    evidence: ["lk-pdpa-amd-2025:s2"]
     requires: [processes_personal_data]
     note: >-
       Part VII is part of the Act but has no commencement date yet, so ClausePath makes

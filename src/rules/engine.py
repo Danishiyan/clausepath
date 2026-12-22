@@ -47,6 +47,7 @@ class Rule(BaseModel):
     note: str | None = None
     pending_commencement: bool = False
     tasks: list[Task] = []
+    evidence: list[str] = []  # corpus passage IDs, checked by src/corpus.py
 
     @model_validator(mode="after")
     def kind_matches_fields(self) -> "Rule":
@@ -149,6 +150,7 @@ def evaluate(
             pending_commencement=rule.pending_commencement,
             in_operation=in_operation,
             tasks=tuple(rule.tasks) if state in TASK_STATES else (),
+            evidence=tuple(rule.evidence),
         )
 
     if rule.kind == "flag":

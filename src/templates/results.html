@@ -23,6 +23,11 @@
   .finding p { margin: 6px 0; }
   .tasks h4 { margin: 12px 0 4px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .tasks ul, .missing ul { margin: 4px 0 0; padding-left: 20px; }
+  .law { margin: 12px 0 0; }
+  .law summary { cursor: pointer; font-weight: 600; color: var(--brand); }
+  .law h4 { margin: 14px 0 2px; font-size: .92rem; }
+  .law blockquote { margin: 6px 0; padding: 8px 14px; border-left: 3px solid var(--line); white-space: pre-line; overflow-wrap: anywhere; font-size: .92rem; }
+  .law .amended { color: var(--review); font-weight: 600; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
   .grid .finding { padding: 14px 16px; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
@@ -60,6 +65,17 @@ Each finding names the provision and links to the official text.</p>
       {% endfor %}
     </div>
     {% endif %}
+    {% if c.law %}
+    <details class="law">
+      <summary>Show the law ({{ c.law|length }} passage{{ 's' if c.law|length != 1 }})</summary>
+      {% for p in c.law %}
+      <h4>{{ p.label }} · {{ p.title }}</h4>
+      {% if p.amended %}<p class="small amended">2022 wording. Read it with the 2025 amendment shown in this list.</p>{% endif %}
+      <blockquote>{{ p.text }}</blockquote>
+      <p class="small"><a href="{{ p.url }}" rel="noopener noreferrer">Check it in the official PDF, page {{ p.page }}</a></p>
+      {% endfor %}
+    </details>
+    {% endif %}
     {% if c.source_url %}<p class="small"><a href="{{ c.source_url }}" rel="noopener noreferrer">Official source</a></p>{% endif %}
   </div>
 {% endmacro %}
@@ -87,4 +103,8 @@ Each finding names the provision and links to the official text.</p>
 <p class="small muted">Rules version: EU {{ result.versions.rules.EU }}, Sri Lanka {{ result.versions.rules.LK }} ·
 questions version {{ result.versions.catalogue }} · sources version {{ result.versions.sources }}.
 The same answers give the same result every time.</p>
+<p class="small muted">Law text: EU AI Act © European Union, <a href="https://eur-lex.europa.eu" rel="noopener noreferrer">eur-lex.europa.eu</a>
+(consolidated 27 Jul 2026; only the Official Journal of the European Union is authentic). Sri Lanka's PDPA and its 2025
+amendment as published by the Data Protection Authority. The text was extracted from the official PDFs by a program, so
+check the PDF before you rely on exact wording.</p>
 {% endblock %}

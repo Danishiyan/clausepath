@@ -2,9 +2,11 @@
 # Check order (src/rules/engine.py): requires -> scope_any -> exceptions
 # -> missing basic facts -> review_exceptions -> missing exception facts -> result.
 # `&name` defines a YAML anchor and `*name` reuses it, so shared conditions are written once.
+# `evidence` lists the corpus passages shown under a finding, most direct first. They never
+# change a result. An amended section must be listed with the passage that amends it.
 # `tasks` are engineering steps shown only when a duty applies or needs review.
 # They are practical guidance for builders, not extra legal conditions.
-version: "1"
+version: "2"
 jurisdiction: EU
 rules:
   - id: eu.art50_1.interaction_disclosure
@@ -12,6 +14,7 @@ rules:
     title: Tell people they are interacting with an AI system
     provision: AI Act Art. 50(1)
     source_id: eu-aia
+    evidence: ["eu-aia:art50(1)", "eu-aia:art2(1)"]
     role: provider
     applies_from: 2026-08-02
     requires: &art50_1_requires [is_ai_system, offered_under_own_name, interacts_directly_with_people]
@@ -36,6 +39,7 @@ rules:
     title: Give the notice clearly, by the first interaction, in an accessible way
     provision: AI Act Art. 50(5)
     source_id: eu-aia
+    evidence: ["eu-aia:art50(5)", "eu-aia:art2(1)"]
     role: provider
     applies_from: 2026-08-02
     requires: *art50_1_requires
@@ -57,6 +61,7 @@ rules:
     title: Take measures to support AI literacy of staff
     provision: AI Act Art. 4
     source_id: eu-aia
+    evidence: ["eu-aia:art4(1)", "eu-aia:art2(1)"]
     role: provider
     applies_from: 2025-02-02
     requires: [is_ai_system, offered_under_own_name, staff_operate_system]
@@ -74,6 +79,7 @@ rules:
     title: Take measures to support AI literacy of staff
     provision: AI Act Art. 4
     source_id: eu-aia
+    evidence: ["eu-aia:art4(1)", "eu-aia:art2(1)"]
     role: deployer
     applies_from: 2025-02-02
     requires: [is_ai_system, used_under_own_authority, staff_operate_system]
@@ -94,6 +100,7 @@ rules:
     title: Mark AI-generated output in a machine-readable way
     provision: AI Act Art. 50(2)
     source_id: eu-aia
+    evidence: ["eu-aia:art50(2)"]
     role: provider
     applies_from: 2026-08-02
     requires: [is_ai_system, generates_synthetic_content]
@@ -108,6 +115,7 @@ rules:
     title: Inform people exposed to emotion recognition or biometric categorisation
     provision: AI Act Art. 50(3)
     source_id: eu-aia
+    evidence: ["eu-aia:art50(3)"]
     role: deployer
     applies_from: 2026-08-02
     requires: [is_ai_system, emotion_or_biometric_categorisation]
@@ -122,6 +130,7 @@ rules:
     title: Check for prohibited or high-risk use
     provision: AI Act Art. 5, Art. 6 and Annex III
     source_id: eu-aia
+    evidence: ["eu-aia:art5(1)", "eu-aia:art6(1)", "eu-aia:art6(2)"]
     requires: [is_ai_system, risk_signal]
     note: >-
       The system may be used in a sensitive area. ClausePath does not classify risk;
