@@ -49,7 +49,7 @@ flowchart LR
     Q[Questionnaire<br/>rules/facts.yaml] --> P[Confirmed profile<br/>yes / no / unknown]
     P --> E[Deterministic rules engine<br/>rules/eu.yaml · rules/lk.yaml]
     S[Source register<br/>rules/sources.yaml] --> E
-    C[Legal-text corpus<br/>corpus/ · 716 passages] -->|shown as evidence,<br/>never decides| F
+    C[Legal-text corpus<br/>corpus/ · 714 passages] -->|shown as evidence,<br/>never decides| F
     E --> F[Findings<br/>state · role · provision · source · dates · tasks]
     F --> A[REST API /v1/assess]
     F --> W[Web form / and /check]
@@ -60,6 +60,7 @@ flowchart LR
 - **Checked at load time:** every fact a rule uses must exist in the questionnaire, every rule must cite an official **law** in the source register (guidance can explain a result but never decide it), and every question must be used by at least one rule.
 - **From finding to work items:** when a duty applies or needs review, the finding lists engineering tasks by lifecycle stage (design → build → deploy → monitor), stored in the same rule file. Tasks are practical guidance; they never change a result.
 - **The law behind every finding:** each rule names the passages it relies on, and the finding shows their exact text with a link to the page in the official PDF. The service refuses to start if a rule cites a missing passage, or an amended section without the text that amended it. How the texts are built and their reuse terms: [corpus/README.md](corpus/README.md).
+- **Search the law:** `POST /v1/search` ranks passages with BM25, written from scratch in [src/search.py](src/search.py). It helps a person find text and never decides a result. An amended section always comes with its amendments.
 - **No LLM decides anything.** An optional LLM will later turn a plain-language description into proposed answers, which the user confirms before assessment.
 
 ## Example
@@ -111,6 +112,23 @@ Findings also list their `evidence` (passage IDs), and the response sends each p
 }
 ```
 
+## How good is the search?
+
+40 questions in everyday words ("Can a user take back their consent?"), labelled with the right passages before the search code was written. 20 were used during development and 20 were held back.
+
+| Held-back questions (20), 714 passages | hit@1 | hit@5 | MRR |
+|---|---|---|---|
+| Baseline: count matching words | 0.25 | 0.35 | 0.30 |
+| **BM25** | **0.35** | **0.65** | **0.47** |
+
+hit@5 is the share of questions with a right passage in the first five results. MRR averages 1/rank of the first right passage.
+
+- **What it misses:** questions whose words differ from the law's. People write "hackers"; the law writes "unauthorised third parties".
+- **What did not work:** a hand-made dictionary of everyday to legal words raised hit@5 from 0.50 to 0.80 on the development questions, but left the held-back score at 0.65. It had only learned the development questions, so it was removed.
+- **Read the numbers with care:** the set is small (one question is worth 0.05), and the same author wrote the questions, the labels and the search.
+
+Reproduce it with `python -m scripts.evaluate_search --split test --misses`.
+
 ## API
 
 | Route | Purpose |
@@ -119,6 +137,7 @@ Findings also list their `evidence` (passage IDs), and the response sends each p
 | `GET /check?…&confirm=yes` | Web result page, one law at a time or both side by side (`view=compare`); the answers are in the link, so a result can be shared |
 | `GET /v1/facts` | The questionnaire |
 | `POST /v1/assess` | Assess **confirmed** answers (unconfirmed answers and unknown questions are refused with 422) |
+| `POST /v1/search` | Find passages of the law by keyword: `{"question": "...", "jurisdiction": "LK"}` (jurisdiction is optional) |
 | `GET /health` · `GET /ready` · `GET /version` | Liveness, readiness (rules loaded and consistent), version |
 
 Interactive docs at `/docs` when the server is running.
@@ -150,6 +169,7 @@ docker run -p 8000:8000 clausepath
 - "Obvious that it is an AI" (Art. 50(1)) is a judgement, so a "yes" goes to human review.
 - PDPA s.26: the current text is shown, but which transfer route fits is left to a person.
 - The corpus holds articles and sections only, not the AI Act's recitals and annexes or the PDPA's schedules. PDPA sections keep their 2022 wording and are shown with the 2025 text that amended them.
+- The search matches words, not meaning (see the scores above).
 - Not legal advice.
 
 ## Documentation

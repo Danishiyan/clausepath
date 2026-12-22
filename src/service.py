@@ -15,6 +15,7 @@ from src.rules.catalogue import FactCatalogue, load_facts
 from src.rules.engine import RuleSet, assess, load_all_rules
 from src.rules.models import Answer, Finding, Profile
 from src.rules.sources import SourceRegister, load_sources
+from src.search import SearchIndex
 
 DISCLAIMER = (
     "ClausePath gives structured information, not legal advice. It covers selected "
@@ -70,5 +71,41 @@ def run_assessment(facts: dict[str, Answer], assessment_date: date | None = None
             sources=sources.version,
             rules={rs.jurisdiction: rs.version for rs in rulesets},
         ),
+        disclaimer=DISCLAIMER,
+    )
+
+
+class LawResult(BaseModel):
+    score: float
+    passage: Passage
+    amendments: list[Passage]  # the texts that changed this passage; read them together
+
+
+class SearchResponse(BaseModel):
+    results: list[LawResult]
+    disclaimer: str
+
+
+@lru_cache
+def search_index() -> SearchIndex:
+    return SearchIndex(knowledge().corpus)
+
+
+def search_law(question: str, jurisdiction: str | None = None, limit: int = 5) -> SearchResponse:
+    """Find passages by keyword. An amended section always comes with its amendments."""
+    known = knowledge()
+    source_ids = None
+    if jurisdiction is not None:
+        source_ids = {s.id for s in known.sources.sources if s.jurisdiction == jurisdiction}
+    hits = search_index().search(question, limit, source_ids)
+    return SearchResponse(
+        results=[
+            LawResult(
+                score=h.score,
+                passage=h.passage,
+                amendments=[known.corpus[i] for i in h.passage.amended_by],
+            )
+            for h in hits
+        ],
         disclaimer=DISCLAIMER,
     )

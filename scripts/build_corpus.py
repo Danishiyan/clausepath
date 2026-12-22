@@ -180,7 +180,7 @@ def split_title(body: list[str]) -> tuple[str, list[str]]:
     while i < len(body) and body[i][:1].islower() and not PARAGRAPH.match(body[i]):
         title.append(body[i])
         i += 1
-    return join_paragraph(title), body[i:]
+    return join_paragraph(title).strip("‘’'"), body[i:]
 
 
 def strip_trailing_headings(body: list[str]) -> list[str]:
@@ -221,6 +221,10 @@ def parse_eu_articles(source: Source, path: Path) -> list[Chunk]:
                 parts[-1][1].append(line)
             else:
                 parts.append((None, [line]))
+        # A title's last word can wrap to its own line ("... Intelligence / Board").
+        if len(parts) > 1 and parts[0][0] is None and len(parts[0][1]) == 1:
+            if re.fullmatch(r"[A-Z][a-z]+", parts[0][1][0]):
+                title = f"{title} {parts.pop(0)[1][0]}"
         # Art. 3 starts with an introductory sentence before definition (1); keep it whole.
         for paragraph, lines in parts:
             ref = f"Art. {number}" + (f"({paragraph})" if paragraph else "")
