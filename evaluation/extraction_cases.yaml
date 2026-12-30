@@ -1,0 +1,113 @@
+# Answer key for turning a product description into the 22 facts in rules/facts.yaml.
+# Labelled BEFORE the extraction code existed. The products are invented.
+#
+# Labelling rules:
+#   1. yes / no only if the text says it or it clearly follows from the text.
+#   2. Everything else is unknown, even if it could be guessed.
+#   3. Judge only the text, not what such a product usually does.
+#
+# facts_yes / facts_no list the known facts. A fact in neither list is unknown.
+# first_labels keeps the original answer of every label that changed in the review.
+# split dev  = may be used while writing the extraction.
+# split test = held back until the extraction is fixed (none written yet).
+version: "1"
+cases:
+  - id: x01
+    split: dev
+    description: >-
+      We are a three-person company registered in Colombo. We built a homework helper app and sell
+      it under our own brand. Students type questions and an LLM writes the answers. We offer it
+      only in Sri Lanka. We store each student's name and email on our own server in Colombo. We
+      send the question and the student's first name to OpenAI's API in the United States.
+    facts_yes:
+      - is_ai_system
+      - offered_under_own_name
+      - interacts_directly_with_people
+      - generates_synthetic_content
+      - risk_signal
+      - processes_personal_data
+      - processing_in_sri_lanka
+      - domiciled_in_sri_lanka
+      - incorporated_in_sri_lanka
+      - offers_to_people_in_sri_lanka
+      - decides_purpose_and_means
+      - uses_processors
+      - data_leaves_sri_lanka
+    facts_no: [established_in_eu, placed_on_eu_market, output_used_in_eu]
+    first_labels:
+      established_in_eu: unknown
+      output_used_in_eu: unknown
+      domiciled_in_sri_lanka: unknown
+      decides_purpose_and_means: unknown
+
+  - id: x02
+    split: dev
+    description: >-
+      Our shop in Galle has a chat box on its website. It gives fixed answers from a list, using
+      if/else rules. There is no machine learning in it. Customers in Sri Lanka and Germany use it
+      to ask about opening hours. It never asks for a name and saves nothing.
+    facts_yes:
+      - used_under_own_authority
+      - placed_on_eu_market
+      - output_used_in_eu
+      - interacts_directly_with_people
+      - domiciled_in_sri_lanka
+      - offers_to_people_in_sri_lanka
+    facts_no: [is_ai_system, established_in_eu, generates_synthetic_content]
+    first_labels:
+      domiciled_in_sri_lanka: unknown
+
+  - id: x03
+    split: dev
+    description: >-
+      We are a company in Berlin. We bought a CV ranking tool from another software company, and it
+      uses machine learning. Our recruiters use it to score people who apply for our jobs in
+      Germany. Applicants never talk to it directly. The vendor hosts it for us in Ireland.
+    facts_yes:
+      - is_ai_system
+      - used_under_own_authority
+      - established_in_eu
+      - placed_on_eu_market
+      - output_used_in_eu
+      - risk_signal
+      - staff_operate_system
+      - processes_personal_data
+      - decides_purpose_and_means
+      - uses_processors
+    facts_no: [offered_under_own_name, interacts_directly_with_people, domiciled_in_sri_lanka]
+    first_labels:
+      interacts_directly_with_people: "yes"
+      decides_purpose_and_means: unknown
+
+  - id: x04
+    split: dev
+    description: >-
+      We are building an AI assistant for clinics. It listens to a patient's visit and writes a
+      summary for the doctor. We plan to launch next year.
+    facts_yes: [is_ai_system, generates_synthetic_content, risk_signal, processes_personal_data]
+    facts_no: []
+    first_labels: {}
+
+  - id: x05
+    split: dev
+    description: >-
+      Our startup in Jaffna sells a tool to call centres in Sri Lanka and France under our own
+      name. It uses a machine-learning model to listen to live calls and tells the call agent if
+      the caller sounds angry. Everything runs on our own servers in Jaffna, and no personal data
+      leaves Sri Lanka.
+    facts_yes:
+      - is_ai_system
+      - offered_under_own_name
+      - placed_on_eu_market
+      - output_used_in_eu
+      - emotion_or_biometric_categorisation
+      - risk_signal
+      - processes_personal_data
+      - processing_in_sri_lanka
+      - domiciled_in_sri_lanka
+      - offers_to_people_in_sri_lanka
+      - monitors_people_in_sri_lanka
+    facts_no: [established_in_eu, uses_processors, data_leaves_sri_lanka]
+    first_labels:
+      offered_under_own_name: unknown
+      output_used_in_eu: unknown
