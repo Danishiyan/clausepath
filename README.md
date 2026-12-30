@@ -7,6 +7,10 @@
 
 Describe your AI product once. ClausePath checks it against the **EU AI Act** and **Sri Lanka's Personal Data Protection Act (PDPA)** and returns findings you can verify: each one names the rule, the role it applies to, the provision, the exact text of the law, the official source and the date it applies from. When the facts are not enough, it says so and asks for the missing ones instead of guessing.
 
+![ClausePath result page showing EU AI Act and Sri Lanka PDPA findings side by side, each with its provision, start date and engineering tasks](docs/images/result-side-by-side.png)
+
+*Example result: a Colombo support chatbot for customers in the EU, checked against both laws on 30 Dec 2026.*
+
 > **Status:** in development, and **live at [clausepath.onrender.com](https://clausepath.onrender.com/)**: answer the questions in your browser (or [see an example result](https://clausepath.onrender.com/check?is_ai_system=yes&offered_under_own_name=yes&used_under_own_authority=yes&established_in_eu=no&placed_on_eu_market=yes&output_used_in_eu=yes&interacts_directly_with_people=yes&ai_obvious_to_user=no&authorised_for_criminal_law=no&generates_synthetic_content=yes&emotion_or_biometric_categorisation=no&risk_signal=no&staff_operate_system=yes&processes_personal_data=yes&processing_in_sri_lanka=yes&domiciled_in_sri_lanka=yes&incorporated_in_sri_lanka=yes&offers_to_people_in_sri_lanka=no&monitors_people_in_sri_lanka=no&decides_purpose_and_means=yes&uses_processors=yes&data_leaves_sri_lanka=yes&confirm=yes)), or call the API documented at [/docs](https://clausepath.onrender.com/docs). See the [PRD](docs/PRD.md) for the full plan.
 >
 > The free server sleeps when idle, so the first request after a break can take about a minute.
