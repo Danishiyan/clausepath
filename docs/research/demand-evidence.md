@@ -1,6 +1,6 @@
 # Demand evidence and hypotheses (Week 1)
 
-> **Status:** v0.3 · 22 Dec 2026. Desk research plus published practitioner accounts (§2b). **No interviews have been conducted by this project yet**; the hypotheses below are what real interviews must confirm or reject.
+> **Status:** v0.4 · 31 Dec 2026. Desk research, published practitioner accounts (§2b) and a public example of PDPA preparation (§2c). **No interviews have been conducted by this project yet**; the hypotheses below are what real interviews must confirm or reject.
 
 ## 1. Hypotheses to test
 | # | Hypothesis | Proposed answer in ClausePath |
@@ -35,6 +35,13 @@ These are public interviews and studies by other people. They were **not conduct
 Not used until verified: a company page (Mobiz) reported to mention both laws (could not be opened), a 2025 startup-founder interview study titled "AI Governance: A Future-Me Problem?" (source not found yet), and forum posts (Reddit, Stack Overflow, Hacker News) without links.
 
 **Product ideas these accounts suggest (to validate in real interviews):** a checklist of engineering tasks per finding (already F7), a report a team can share with a customer, and draft transparency-notice wording for Art. 50(1).
+
+## 2c. Public example of PDPA preparation
+| Date | Example | What it shows | What it does not show |
+|---|---|---|---|
+| 31 Dec 2026 | PickMe, a Sri Lankan ride and delivery app, told its users by SMS that it had updated its privacy notice in line with the PDPA. The notice covers automated ride matching and fares, and possible transfers of data outside Sri Lanka. | A large consumer app was working on the PDPA the day before Parts I and III start to apply (1 Jan 2027). Sending data abroad, which ClausePath already checks (s.26), comes up in a real local product. So do automated decisions, which it has no rule for yet. | That developers want a tool like ClausePath. It is one company, so no hypothesis rating changes. |
+
+This is a note about public information, not an assessment of the company's compliance.
 
 ## 3. Existing tools (related work)
 | Tool | Scope | Notes |
@@ -82,3 +89,4 @@ Full validation plan with survey, success criteria and outreach: `docs/research/
 - regulations.ai, Compare AI Regulations — https://regulations.ai/compare
 - Daily FT, "SLASSCOM reflects on a year of creating opportunities" (15 Jul 2026)
 - Securiti, "Sri Lanka Personal Data Protection Act (PDPA) Assessment" — https://securiti.ai/assessments/sri-lanka-personal-data-protection-act-pdpa-assessment/
+- PickMe, Privacy Notice (read 31 Dec 2026; the page shows no effective date) — https://pickme.lk/privacy-policy/
