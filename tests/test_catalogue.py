@@ -47,3 +47,10 @@ def test_duplicate_fact_ids_are_rejected():
 def test_unknown_jurisdiction_is_rejected():
     with pytest.raises(ValidationError, match="unknown jurisdictions"):
         FactCatalogue(version="1", facts=[_fact("a", ["VN"])])
+
+
+def test_direct_interaction_help_says_who_counts(catalogue):
+    """Commission Guidelines C/2026/6005, section 3.1.1: staff count, output alone does not."""
+    fact = next(f for f in catalogue.facts if f.id == "interacts_directly_with_people")
+    assert "including your own staff" in fact.help
+    assert "only see its output" in fact.help
