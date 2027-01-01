@@ -33,6 +33,7 @@ facts:
     feeds: AI Act Art. 2(1)(c)
   - id: interacts_directly_with_people
     question: Do people interact with the system directly (for example, chat with it)?
+    help: "Answer yes if anyone, including your own staff, can write, speak or act and the system responds to them. Answer no if people only see its output, such as a score or a ranking, or only get it through an employee."
     jurisdictions: [EU]
     feeds: AI Act Art. 50(1)
   - id: ai_obvious_to_user
